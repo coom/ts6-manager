@@ -129,6 +129,15 @@ Full security review of the codebase. Twelve issues, three of them high severity
 
 ### Fixed
 
+- **Lyrics lookup survives an LRCLIB outage.** LRCLIB's API answers 502 on every
+  route; YouTube tracks (whose "artist" is the uploading channel) and free-text
+  `/lyrics` queries had no fallback, and failures were swallowed without a log
+  line. A last step now searches lyrics.ovh's Deezer-backed suggest endpoint
+  (query, then title alone) and fetches the first matches; unexpected HTTP
+  statuses, timeouts and network errors are logged as `[Lyrics] host/path → …`
+  (404 = not found, not logged). The whole lookup is capped at 30 s (the old
+  worst case) and `.` / `..` terms are skipped, since they would rewrite the URL
+  path.
 - Self-service MFA enrolment always returned 401. `/mfa/setup` and `/mfa/enable`
   sit on the public `/api/auth` mount, so `authMiddleware` never ran and
   `req.user` was always undefined, leaving MFA effectively impossible to turn on
