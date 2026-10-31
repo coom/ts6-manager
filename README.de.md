@@ -120,7 +120,7 @@ Starten Sie schnell mit vorgefertigten Flow-Vorlagen. Deckt häufige Anwendungsf
 - Verlaufsverfolgung von Musikanfragen
 
 ### Discord-Integration
-- Discord-Bridge-Bot mit Slash-Befehlen: `/play`, `/stop`, `/pause`, `/skip`, `/next`, `/prev`, `/queue`, `/volume`, `/nowplaying`, `/stats`, `/who`, `/join`, `/leave`
+- Discord-Bridge-Bot mit Slash-Befehlen: `/play`, `/stop`, `/pause`, `/skip`, `/next`, `/prev`, `/queue`, `/volume`, `/nowplaying`, `/lyrics`, `/stats`, `/who`, `/join`, `/leave`
 - Befehle auf ausgewählte Discord-Rollen beschränken (Admins/Owner immer erlaubt; leer = offen für alle)
 - TeamSpeak-Verbindungs-/Trennbenachrichtigungen und kanalspezifische Anwesenheitsmeldungen, mit Embed- oder Nur-Text-Stil und optionalem automatischen Löschen
 - AFK-Benachrichtigungen: eine anpassbare Nachricht senden, wenn ein Benutzer im überwachten Kanal AFK wird oder zurückkehrt (nutzt denselben Embed-/Nur-Text-Stil und das automatische Löschen)

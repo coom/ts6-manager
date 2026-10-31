@@ -120,7 +120,7 @@ Inizia rapidamente con template di flow predefiniti. Copre casi d'uso comuni com
 - Tracciamento della cronologia delle richieste musicali
 
 ### Integrazione Discord
-- Bot bridge Discord con comandi slash: `/play`, `/stop`, `/pause`, `/skip`, `/next`, `/prev`, `/queue`, `/volume`, `/nowplaying`, `/stats`, `/who`, `/join`, `/leave`
+- Bot bridge Discord con comandi slash: `/play`, `/stop`, `/pause`, `/skip`, `/next`, `/prev`, `/queue`, `/volume`, `/nowplaying`, `/lyrics`, `/stats`, `/who`, `/join`, `/leave`
 - Limita i comandi ai ruoli Discord selezionati (admin/proprietario sempre autorizzati; vuoto = aperto a tutti)
 - Notifiche di connessione/disconnessione TeamSpeak e presenza per canale, con stile embed o testo semplice e auto-eliminazione opzionale
 - Notifiche AFK: pubblica un messaggio personalizzabile quando un utente diventa AFK o torna attivo nel canale osservato (condivide lo stile embed/testo semplice e l'auto-eliminazione)
