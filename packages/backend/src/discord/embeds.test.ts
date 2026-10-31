@@ -8,6 +8,7 @@ import {
   queueEmbed,
   lyricsEmbeds,
   whoEmbed,
+  commandsHelpEmbed,
   formatDuration,
   formatUptime,
   formatBytes,
@@ -188,5 +189,49 @@ describe('lyricsEmbeds', () => {
   it('omits the artist when unknown', () => {
     const embeds = lyricsEmbeds('', 'Title', 'some lyrics');
     expect(embeds[0].title).toBe('🎤 Title');
+  });
+});
+
+describe('commandsHelpEmbed', () => {
+  it('shows a required option as <name>', () => {
+    const e = commandsHelpEmbed([{ name: 'play', description: 'Jouer', options: [{ name: 'query', required: true }] }]);
+    expect(e.description).toBe('`/play <query>` — Jouer');
+  });
+
+  it('shows an optional option as [name] (missing or false required)', () => {
+    const e = commandsHelpEmbed([
+      { name: 'lyrics', description: 'Paroles', options: [{ name: 'query' }] },
+      { name: 'foo', description: 'Bar', options: [{ name: 'query', required: false }] },
+    ]);
+    expect(e.description).toBe('`/lyrics [query]` — Paroles\n`/foo [query]` — Bar');
+  });
+
+  it('renders a command without option', () => {
+    expect(commandsHelpEmbed([{ name: 'stop', description: 'Arrêter la lecture' }]).description).toBe('`/stop` — Arrêter la lecture');
+    expect(commandsHelpEmbed([{ name: 'stop', description: 'Arrêter', options: [] }]).description).toBe('`/stop` — Arrêter');
+  });
+
+  it('excludes commands and commandes', () => {
+    const e = commandsHelpEmbed([
+      { name: 'stop', description: 'A' },
+      { name: 'commands', description: 'B' },
+      { name: 'commandes', description: 'C' },
+    ]);
+    expect(e.description).toBe('`/stop` — A');
+  });
+
+  it('preserves input order', () => {
+    const e = commandsHelpEmbed([
+      { name: 'b', description: '1' },
+      { name: 'a', description: '2' },
+      { name: 'c', description: '3' },
+    ]);
+    expect(e.description.split('\n').map((l) => l.split('`')[1])).toEqual(['/b', '/a', '/c']);
+  });
+
+  it('has title and blue color', () => {
+    const e = commandsHelpEmbed([]);
+    expect(e.title).toBe('📖 Commandes disponibles');
+    expect(e.color).toBe(0x3498db);
   });
 });

@@ -120,7 +120,7 @@ Empieza rápidamente con plantillas de flujo predefinidas. Cubre casos de uso co
 - Historial de solicitudes de música
 
 ### Integración con Discord
-- Bot puente de Discord con comandos de barra diagonal: `/play`, `/stop`, `/pause`, `/skip`, `/next`, `/prev`, `/queue`, `/volume`, `/nowplaying`, `/lyrics`, `/stats`, `/who`, `/join`, `/leave`
+- Bot puente de Discord con comandos de barra diagonal: `/play`, `/stop`, `/pause`, `/skip`, `/next`, `/prev`, `/queue`, `/volume`, `/nowplaying`, `/lyrics`, `/stats`, `/who`, `/join`, `/leave`, `/commands`, `/commandes`
 - Restringe los comandos a roles de Discord seleccionados (administradores/propietario siempre permitidos; vacío = abierto a todos)
 - Notificaciones de conexión/salida a TeamSpeak y de presencia por canal, con estilo de embed o texto plano y eliminación automática opcional
 - Notificaciones de AFK: publica un mensaje personalizable cuando un usuario se pone AFK o vuelve en el canal vigilado (comparte el estilo de embed/texto plano y la eliminación automática)

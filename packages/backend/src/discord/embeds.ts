@@ -155,6 +155,20 @@ export function whoEmbed(nicknames: string[]) {
   return { color: COLORS.blue, title, description, timestamp: new Date().toISOString() };
 }
 
+/** Ephemeral help embed built from the registered slash command definitions (the help commands themselves are hidden). */
+export function commandsHelpEmbed(
+  cmds: ReadonlyArray<{ name: string; description: string; options?: ReadonlyArray<{ name: string; required?: boolean }> }>,
+) {
+  const description = cmds
+    .filter((c) => c.name !== 'commands' && c.name !== 'commandes')
+    .map((c) => {
+      const opts = (c.options ?? []).map((o) => (o.required === true ? ` <${o.name}>` : ` [${o.name}]`)).join('');
+      return `\`/${c.name}${opts}\` — ${c.description}`;
+    })
+    .join('\n');
+  return { color: COLORS.blue, title: '📖 Commandes disponibles', description };
+}
+
 export function lyricsEmbeds(artist: string, title: string, lyrics: string) {
   const heading = `🎤 ${artist ? `${artist} — ` : ''}${title}`;
   return chunkLyrics('', lyrics, 4096).map((chunk, i) => ({

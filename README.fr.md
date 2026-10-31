@@ -120,7 +120,7 @@ Démarrez rapidement grâce à des modèles de flux préconstruits. Couvre les c
 - Suivi de l'historique des requêtes musicales
 
 ### Intégration Discord
-- Bot passerelle Discord avec commandes slash : `/play`, `/stop`, `/pause`, `/skip`, `/next`, `/prev`, `/queue`, `/volume`, `/nowplaying`, `/lyrics`, `/stats`, `/who`, `/join`, `/leave`
+- Bot passerelle Discord avec commandes slash : `/play`, `/stop`, `/pause`, `/skip`, `/next`, `/prev`, `/queue`, `/volume`, `/nowplaying`, `/lyrics`, `/stats`, `/who`, `/join`, `/leave`, `/commands`, `/commandes`
 - Restreindre les commandes aux rôles Discord sélectionnés (admins/propriétaire toujours autorisés ; vide = ouvert à tous)
 - Notifications de connexion/déconnexion TeamSpeak et de présence à l'échelle du canal, avec style embed ou texte brut et suppression automatique optionnelle
 - Notifications AFK : publier un message personnalisable lorsqu'un utilisateur passe AFK ou revient dans le canal surveillé (partage le style embed/texte brut et la suppression automatique)

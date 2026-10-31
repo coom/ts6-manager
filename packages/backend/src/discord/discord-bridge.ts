@@ -32,6 +32,7 @@ import {
   queueEmbed,
   lyricsEmbeds,
   whoEmbed,
+  commandsHelpEmbed,
   DEFAULT_JOIN_TEMPLATE,
   DEFAULT_LEAVE_TEMPLATE,
   awayStatusEmbed,
@@ -302,13 +303,9 @@ export class DiscordBridge {
     this.client = null;
   }
 
-  private async registerCommands(): Promise<void> {
-    if (!this.client?.application || !this.settings?.guildId) {
-      this.warnings.push('No guild ID configured — slash commands not registered');
-      return;
-    }
-
-    const defs = [
+  /** Single source for the slash commands registered on Discord and listed by /commands. */
+  private commandDefinitions() {
+    return [
       new SlashCommandBuilder().setName('play').setDescription('Jouer une musique (URL ou recherche YouTube)')
         .addStringOption((o) => o.setName('query').setDescription('URL ou termes de recherche').setRequired(true)),
       new SlashCommandBuilder().setName('stop').setDescription('Arrêter la lecture'),
@@ -326,7 +323,18 @@ export class DiscordBridge {
       new SlashCommandBuilder().setName('who').setDescription('Personnes connectées au TeamSpeak (visible par toi seul)'),
       new SlashCommandBuilder().setName('join').setDescription('Faire venir le bot dans ton salon vocal'),
       new SlashCommandBuilder().setName('leave').setDescription('Faire quitter le salon vocal au bot'),
+      new SlashCommandBuilder().setName('commands').setDescription('Liste des commandes du bot (visible par toi seul)'),
+      new SlashCommandBuilder().setName('commandes').setDescription('Liste des commandes du bot (alias de /commands)'),
     ].map((c) => c.toJSON());
+  }
+
+  private async registerCommands(): Promise<void> {
+    if (!this.client?.application || !this.settings?.guildId) {
+      this.warnings.push('No guild ID configured — slash commands not registered');
+      return;
+    }
+
+    const defs = this.commandDefinitions();
 
     await this.client.application.commands.set(defs, this.settings.guildId);
     console.log(`[Discord] Registered ${defs.length} slash commands on guild ${this.settings.guildId}`);
@@ -542,6 +550,11 @@ export class DiscordBridge {
         await i.reply('👋 Salon vocal quitté.');
         break;
       }
+      case 'commands':
+      case 'commandes':
+        await i.reply({ embeds: [commandsHelpEmbed(this.commandDefinitions())], ephemeral: true });
+        break;
+
       default: {
         console.warn(`[Discord] Unknown command /${i.commandName} — not registered by this bridge`);
         await i.reply({

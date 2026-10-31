@@ -187,6 +187,11 @@ Full security review of the codebase. Twelve issues, three of them high severity
 
 ### Added
 
+- **Discord `/commands` (alias `/commandes`).** Lists every slash command of the
+  bot with its parameters (`<required>`, `[optional]`) and what it does, in a
+  reply only the caller sees. Built from the same definitions the bridge
+  registers, so it never drifts; same "Allowed roles for commands" gate as the
+  other commands.
 - **Discord `/who`.** Lists the nicknames of everyone connected to the bridge's
   TeamSpeak virtual server, alphabetically, in a reply only the caller sees. It
   follows the same "Allowed roles for commands" gate as the other commands;
