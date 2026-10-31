@@ -10,6 +10,7 @@ import {
   type GuildMember,
 } from 'discord.js';
 import { DiscordVoiceRelay } from './discord-voice.js';
+import { staleGlobalCommands } from './stale-commands.js';
 import type { PrismaClient, DiscordSettings } from '../../generated/prisma/index.js';
 import type { ConnectionPool } from '../ts-client/connection-pool.js';
 import type { VoiceBotManager } from '../voice/voice-bot-manager.js';
@@ -148,6 +149,12 @@ export class DiscordBridge {
       this.registerCommands().catch((err) => {
         this.lastError = `Slash command registration failed: ${err.message}`;
         console.error(`[Discord] ${this.lastError}`);
+      });
+      this.removeStaleGlobalCommands(epoch).catch((err) => {
+        if (epoch !== this.startEpoch) return;
+        const msg = `Could not clean up global slash commands: ${err.message}`;
+        this.warnings.push(msg);
+        console.warn(`[Discord] ${msg}`);
       });
       this.startStatsPanel();
       this.startNicknameUpdater();
@@ -323,6 +330,24 @@ export class DiscordBridge {
 
     await this.client.application.commands.set(defs, this.settings.guildId);
     console.log(`[Discord] Registered ${defs.length} slash commands on guild ${this.settings.guildId}`);
+  }
+
+  /** The bridge only registers guild commands: any global one is left over from an earlier program. */
+  private async removeStaleGlobalCommands(epoch: number): Promise<void> {
+    const app = this.client?.application;
+    if (!app) return;
+    const global = await app.commands.fetch();
+    if (epoch !== this.startEpoch) return;
+    const stale = staleGlobalCommands([...global.values()].map((c) => ({ id: c.id, name: c.name, type: c.type })));
+    for (const { id, name } of stale) {
+      if (epoch !== this.startEpoch) return;
+      try {
+        await app.commands.delete(id);
+        console.log(`[Discord] Removed stale global command /${name}`);
+      } catch (err: any) {
+        console.warn(`[Discord] Could not remove stale global command /${name}: ${err.message}`);
+      }
+    }
   }
 
   private musicBot(): VoiceBot {
@@ -516,6 +541,13 @@ export class DiscordBridge {
         this.voiceRelay?.leaveChannel();
         await i.reply('👋 Salon vocal quitté.');
         break;
+      }
+      default: {
+        console.warn(`[Discord] Unknown command /${i.commandName} — not registered by this bridge`);
+        await i.reply({
+          content: 'Commande inconnue : elle ne fait plus partie de ce bot. Recharge Discord (Ctrl+R) pour mettre à jour la liste.',
+          ephemeral: true,
+        });
       }
     }
   }

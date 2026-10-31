@@ -129,6 +129,15 @@ Full security review of the codebase. Twelve issues, three of them high severity
 
 ### Fixed
 
+- **Discord: stale global slash commands.** The bridge only registers guild
+  commands, so a global command left on the application by an earlier program
+  (e.g. `/commands`) stayed in the menu and timed out with "The application did
+  not respond". On connect the bridge now deletes the application's global
+  commands (the Activities entry-point command excepted, Discord refuses it) and
+  logs each one. Every connection removes **all** global commands of the
+  application, since the bridge only uses guild commands: do not share the bot
+  token with another program that declares its own global commands. An unknown
+  command gets a private "unknown command" reply instead of no answer.
 - **Lyrics lookup survives an LRCLIB outage.** LRCLIB's API answers 502 on every
   route; YouTube tracks (whose "artist" is the uploading channel) and free-text
   `/lyrics` queries had no fallback, and failures were swallowed without a log
