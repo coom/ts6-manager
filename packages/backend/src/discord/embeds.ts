@@ -118,6 +118,43 @@ export function queueEmbed(items: QueueItem[], currentIndex: number) {
   };
 }
 
+const EMBED_DESCRIPTION_MAX = 4096;
+
+/** Escape Discord markdown characters in a nickname. */
+function escapeMarkdown(text: string): string {
+  return text.replace(/[\\*_~`|>[\]<]/g, '\\$&');
+}
+
+/** Truncation footer, singular for one hidden nickname. */
+function whoFooter(hidden: number): string {
+  return `… et ${hidden} autre${hidden > 1 ? 's' : ''}`;
+}
+
+/** Ephemeral "who is connected" embed: count in the title, one nickname per line. */
+export function whoEmbed(nicknames: string[]) {
+  const n = nicknames.length;
+  const title = `👥 ${n} personne${n > 1 ? 's' : ''} connectée${n > 1 ? 's' : ''}`;
+  if (n === 0) {
+    return { color: COLORS.blue, title, description: "Personne n'est connecté.", timestamp: new Date().toISOString() };
+  }
+  const lines = nicknames.map((name) => `• ${escapeMarkdown(name)}`);
+  let description = lines.join('\n');
+  if (description.length > EMBED_DESCRIPTION_MAX) {
+    const shown: string[] = [];
+    let used = 0;
+    for (let i = 0; i < lines.length; i++) {
+      const footer = whoFooter(lines.length - i - 1);
+      const next = used + (shown.length ? 1 : 0) + lines[i].length;
+      // keep room for the footer line once this line is added
+      if (next + 1 + footer.length > EMBED_DESCRIPTION_MAX) break;
+      shown.push(lines[i]);
+      used = next;
+    }
+    description = [...shown, whoFooter(lines.length - shown.length)].join('\n');
+  }
+  return { color: COLORS.blue, title, description, timestamp: new Date().toISOString() };
+}
+
 export function lyricsEmbeds(artist: string, title: string, lyrics: string) {
   const heading = `🎤 ${artist ? `${artist} — ` : ''}${title}`;
   return chunkLyrics('', lyrics, 4096).map((chunk, i) => ({

@@ -120,7 +120,7 @@ Get started quickly with pre-built flow templates. Covers common use cases like 
 - Music request history tracking
 
 ### Discord Integration
-- Discord bridge bot with slash commands: `/play`, `/stop`, `/pause`, `/skip`, `/next`, `/prev`, `/queue`, `/volume`, `/nowplaying`, `/stats`, `/join`, `/leave`
+- Discord bridge bot with slash commands: `/play`, `/stop`, `/pause`, `/skip`, `/next`, `/prev`, `/queue`, `/volume`, `/nowplaying`, `/stats`, `/who`, `/join`, `/leave`
 - Restrict commands to selected Discord roles (admins/owner always allowed; empty = open to everyone)
 - TeamSpeak connect/leave and channel-scoped presence notifications, with embed or plain style and optional auto-delete
 - AFK notifications: post a customizable message when a user goes AFK or comes back in the watched channel (shares the embed/plain style and auto-delete)

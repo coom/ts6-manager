@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   isMusicBotClient,
   countChannelClients,
+  listServerNicknames,
   stripCountSuffix,
   formatCountNickname,
   type MusicBotIdentity,
@@ -58,6 +59,33 @@ describe('countChannelClients', () => {
 
   it('retourne 0 en mode serveur entier sur une réponse non-tableau', () => {
     expect(countChannelClients({ error: 'x' }, null, bots())).toBe(0);
+  });
+});
+
+describe('listServerNicknames', () => {
+  const list = [
+    { clid: '1', cid: '5', client_type: '0', client_nickname: 'bob' },
+    { clid: '2', cid: '9', client_type: '0', client_nickname: 'Alice' },
+    { clid: '3', cid: '5', client_type: '1', client_nickname: 'serveradmin' },
+    { clid: '42', cid: '5', client_type: '0', client_nickname: 'DJ' },
+    { clid: '43', cid: '5', client_type: '0', client_nickname: 'MusicBot' },
+    { clid: '7', cid: '5', client_type: '0', client_nickname: '' },
+    { clid: '8', cid: '5', client_type: '0', client_nickname: 'Charlie' },
+  ];
+
+  it('exclut les clients query et les music bots (clid et pseudo), trie sans casse, avec repli', () => {
+    expect(listServerNicknames(list, bots(['42'], ['MusicBot']))).toEqual([
+      'Alice', 'bob', 'Charlie', 'Client #7',
+    ]);
+  });
+
+  it('trie sans tenir compte des accents ni de la casse', () => {
+    const l = ['émile', 'Eva', 'adam'].map((n, i) => ({ clid: String(i + 1), client_type: '0', client_nickname: n }));
+    expect(listServerNicknames(l, bots())).toEqual(['adam', 'émile', 'Eva']);
+  });
+
+  it('retourne [] sur une entrée non-tableau', () => {
+    expect(listServerNicknames({ error: 'x' }, bots())).toEqual([]);
   });
 });
 

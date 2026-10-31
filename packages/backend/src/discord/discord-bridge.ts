@@ -30,6 +30,7 @@ import {
   statsEmbed,
   queueEmbed,
   lyricsEmbeds,
+  whoEmbed,
   DEFAULT_JOIN_TEMPLATE,
   DEFAULT_LEAVE_TEMPLATE,
   awayStatusEmbed,
@@ -41,6 +42,7 @@ import { diffAwayState, mapAwayClients, type AwayClient } from './away-diff.js';
 import {
   isMusicBotClient,
   countChannelClients,
+  listServerNicknames,
   stripCountSuffix,
   formatCountNickname,
   type MusicBotIdentity,
@@ -314,6 +316,7 @@ export class DiscordBridge {
       new SlashCommandBuilder().setName('lyrics').setDescription('Paroles de la piste en cours ou d\'une recherche')
         .addStringOption((o) => o.setName('query').setDescription('Artiste et titre — vide = piste en cours').setRequired(false)),
       new SlashCommandBuilder().setName('stats').setDescription('Stats du serveur TeamSpeak'),
+      new SlashCommandBuilder().setName('who').setDescription('Personnes connectées au TeamSpeak (visible par toi seul)'),
       new SlashCommandBuilder().setName('join').setDescription('Faire venir le bot dans ton salon vocal'),
       new SlashCommandBuilder().setName('leave').setDescription('Faire quitter le salon vocal au bot'),
     ].map((c) => c.toJSON());
@@ -491,6 +494,11 @@ export class DiscordBridge {
         this.scheduleAutoDelete(() => i.deleteReply());
         break;
       }
+      case 'who': {
+        await i.deferReply({ ephemeral: true });
+        await i.editReply({ embeds: [whoEmbed(await this.fetchConnectedNicknames())] });
+        break;
+      }
       case 'join': {
         const member = i.member as GuildMember | null;
         const channelId = member?.voice?.channelId;
@@ -533,6 +541,15 @@ export class DiscordBridge {
         await this.voiceRelay.joinChannel(guild, settings.voiceChannelId);
       }
     }
+  }
+
+  private async fetchConnectedNicknames(): Promise<string[]> {
+    const settings = this.settings;
+    if (!settings?.serverConfigId) throw new Error('Aucun serveur TS configuré (Settings → Discord)');
+
+    const client = await this.pool.getOrLoad(settings.serverConfigId);
+    const list = await client.execute(settings.virtualServerId, 'clientlist');
+    return listServerNicknames(list, this.musicBotIdentity());
   }
 
   private async fetchStats(): Promise<ServerStats> {

@@ -7,6 +7,7 @@ import {
   statsEmbed,
   queueEmbed,
   lyricsEmbeds,
+  whoEmbed,
   formatDuration,
   formatUptime,
   formatBytes,
@@ -89,6 +90,85 @@ describe('templates AFK par défaut', () => {
   it('rend le template back avec le pseudo', () => {
     const msg = renderTemplate(DEFAULT_BACK_TEMPLATE, { user: 'Bob', channel: 'Lobby', totalMembers: 3, action: '✅' });
     expect(msg).toBe('✅ Bob est de retour');
+  });
+});
+
+describe('whoEmbed', () => {
+  it('liste vide', () => {
+    const e = whoEmbed([]);
+    expect(e.title).toBe('👥 0 personne connectée');
+    expect(e.description).toBe("Personne n'est connecté.");
+    expect(e.color).toBe(0x3498db);
+  });
+
+  it('singulier et pluriel du titre', () => {
+    expect(whoEmbed(['A']).title).toBe('👥 1 personne connectée');
+    expect(whoEmbed(['A', 'B']).title).toBe('👥 2 personnes connectées');
+  });
+
+  it('préfixe chaque pseudo par "• "', () => {
+    expect(whoEmbed(['Alice', 'Bob']).description).toBe('• Alice\n• Bob');
+  });
+
+  it('échappe le markdown Discord', () => {
+    expect(whoEmbed(['a*b_c']).description).toBe('• a\\*b\\_c');
+  });
+
+  it('échappe liens masqués et mentions', () => {
+    expect(whoEmbed(['[a](https://x.y)']).description).toBe('• \\[a\\](https://x.y)');
+    expect(whoEmbed(['<@&123>']).description).toBe('• \\<@&123\\>');
+  });
+
+  // Checks the cut is tight: limit respected, N consistent, and the next
+  // line would not have fit alongside the footer.
+  function checkTruncation(names: string[], escaped: (n: string) => string) {
+    const e = whoEmbed(names);
+    expect(e.description.length).toBeLessThanOrEqual(4096);
+    const lines = e.description.split('\n');
+    const shown = lines.length - 1;
+    const m = lines[shown].match(/^… et (\d+) autres?$/);
+    expect(m).not.toBeNull();
+    const hidden = Number(m![1]);
+    expect(hidden + shown).toBe(names.length);
+    expect(lines[shown]).toBe(`… et ${hidden} autre${hidden > 1 ? 's' : ''}`);
+    const nextLine = `• ${escaped(names[shown])}`;
+    const nextFooter = `… et ${hidden - 1} autre${hidden - 1 > 1 ? 's' : ''}`;
+    const without = lines.slice(0, shown).join('\n');
+    expect(without.length + 1 + nextLine.length + 1 + nextFooter.length).toBeGreaterThan(4096);
+    return e;
+  }
+
+  it('tronque sous 4096 caractères avec "… et N autres", liste remplie au maximum', () => {
+    const names = Array.from({ length: 300 }, (_, i) => String(i).padStart(30, 'x'));
+    checkTruncation(names, (n) => n);
+  });
+
+  it('tronque quand c\'est l\'échappement qui fait déborder', () => {
+    const names = Array.from({ length: 100 }, () => '*'.repeat(30));
+    checkTruncation(names, (n) => n.replace(/\*/g, '\\*'));
+  });
+
+  it('tronque avec des pseudos non ASCII', () => {
+    const names = Array.from({ length: 300 }, (_, i) => `😀é${i}`.padEnd(25, 'é'));
+    checkTruncation(names, (n) => n);
+  });
+
+  it('accorde le pied au singulier : "… et 1 autre"', () => {
+    // 4096 chars exactly cannot hold 1 more line: find a size with hidden = 1
+    for (let len = 20; len < 200; len++) {
+      const count = Math.floor(4096 / (len + 3)) + 1;
+      const names = Array.from({ length: count }, () => 'x'.repeat(len));
+      const d = whoEmbed(names).description;
+      if (d.endsWith('… et 1 autre')) {
+        expect(d.length).toBeLessThanOrEqual(4096);
+        return;
+      }
+    }
+    throw new Error('no N=1 case found');
+  });
+
+  it('pas de ligne finale quand tout tient', () => {
+    expect(whoEmbed(['A', 'B']).description).toBe('• A\n• B');
   });
 });
 

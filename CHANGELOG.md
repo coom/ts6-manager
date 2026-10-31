@@ -169,6 +169,10 @@ Full security review of the codebase. Twelve issues, three of them high severity
 
 ### Added
 
+- **Discord `/who`.** Lists the nicknames of everyone connected to the bridge's
+  TeamSpeak virtual server, alphabetically, in a reply only the caller sees. It
+  follows the same "Allowed roles for commands" gate as the other commands;
+  music bots and query clients are left out.
 - **YouTube playlist import.** Pasting a playlist URL in the music library, or
   sending it to `!play`, now downloads its tracks and creates a bot-side
   playlist named after the YouTube playlist. `!play` starts on the first track

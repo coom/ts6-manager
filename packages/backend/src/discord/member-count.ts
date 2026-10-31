@@ -22,6 +22,19 @@ export function countChannelClients(list: unknown, channelId: string | null, bot
   ).length;
 }
 
+/** Nicknames of the real clients on the whole server (query clients and music
+ *  bots excluded), sorted alphabetically, case-insensitive. */
+export function listServerNicknames(list: unknown, bots: MusicBotIdentity): string[] {
+  return (Array.isArray(list) ? list : [])
+    .filter(
+      (c: any) =>
+        String(c.client_type) === '0' &&
+        !isMusicBotClient(String(c.clid), c.client_nickname || '', bots),
+    )
+    .map((c: any) => c.client_nickname || `Client #${c.clid}`)
+    .sort((a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+}
+
 /** Strip a trailing " (N)" member-count suffix from a bot display name. */
 export function stripCountSuffix(name: string): string {
   return name.replace(/\s*\(\d+\)$/, '');
