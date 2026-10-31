@@ -318,6 +318,8 @@ export class DiscordBridge {
         .addIntegerOption((o) => o.setName('level').setDescription('0-100').setMinValue(0).setMaxValue(100).setRequired(true)),
       new SlashCommandBuilder().setName('nowplaying').setDescription('Piste en cours'),
       new SlashCommandBuilder().setName('lyrics').setDescription('Paroles de la piste en cours ou d\'une recherche')
+        .addStringOption((o) => o.setName('affichage').setDescription('Qui voit les paroles').setRequired(true)
+          .addChoices({ name: 'Moi seul', value: 'moi' }, { name: 'Tout le salon', value: 'salon' }))
         .addStringOption((o) => o.setName('query').setDescription('Artiste et titre — vide = piste en cours').setRequired(false)),
       new SlashCommandBuilder().setName('stats').setDescription('Stats du serveur TeamSpeak'),
       new SlashCommandBuilder().setName('who').setDescription('Personnes connectées au TeamSpeak (visible par toi seul)'),
@@ -485,7 +487,8 @@ export class DiscordBridge {
         break;
       }
       case 'lyrics': {
-        await i.deferReply();
+        const ephemeral = i.options.getString('affichage') === 'moi';
+        await i.deferReply({ ephemeral });
         const query = i.options.getString('query');
 
         let input: { artist?: string; title?: string; query?: string };
@@ -496,7 +499,7 @@ export class DiscordBridge {
         } else {
           const np = this.musicBot().nowPlaying;
           if (!np) {
-            await i.editReply('Rien en cours de lecture. Précise un titre : `/lyrics query`');
+            await i.editReply('Rien en cours de lecture. Précise un titre : `/lyrics <affichage> query`');
             return;
           }
           ({ input, label } = lyricsInputFromTrack(np));
@@ -517,7 +520,7 @@ export class DiscordBridge {
         const embeds = lyricsEmbeds(result.artist, result.title, result.lyrics);
         await i.editReply({ embeds: [embeds[0]] });
         for (const embed of embeds.slice(1)) {
-          await i.followUp({ embeds: [embed] });
+          await i.followUp({ embeds: [embed], ephemeral });
         }
         break;
       }

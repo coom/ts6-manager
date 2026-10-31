@@ -187,6 +187,9 @@ Full security review of the codebase. Twelve issues, three of them high severity
 
 ### Added
 
+- **Discord `/lyrics` visibility.** A required first option, `affichage`, picks
+  who sees the lyrics: `Moi seul` (only the caller, follow-up chunks and errors
+  included) or `Tout le salon` (the previous, public behaviour).
 - **Discord `/commands` (alias `/commandes`).** Lists every slash command of the
   bot with its parameters (`<required>`, `[optional]`) and what it does, in a
   reply only the caller sees. Built from the same definitions the bridge
