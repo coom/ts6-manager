@@ -88,6 +88,20 @@ Full security review of the codebase. Twelve issues, three of them high severity
   `x/crypto` 0.58 and `x/sys` 0.49 as its dependencies). The official golang
   image pins `GOTOOLCHAIN=local`, so a host with a cached `golang:1.27-bookworm`
   older than 1.27.3 must rebuild with `docker compose build --pull`.
+- **Dependency advisories published after 2026-10-28.** The scheduled CI run
+  of 2026-11-16 failed on govulncheck, and `pnpm audit` then reported `effect`.
+  The media sidecar now requires Go 1.27.4 (`net/http`: an HTTP/1 server could
+  crash on a race between the `Connection: close` header set by
+  `MaxBytesReader` and a header written by the handler; reachable, since the
+  sidecar caps every request body with `MaxBytesReader` and serves its API with
+  `http.ListenAndServe`). `effect` is forced to 3.x (3.22.5) through
+  `pnpm.overrides` (ReDoS in the regex compiled by
+  `Schema.TemplateLiteral`; pulled in only by the Prisma CLI through
+  `@prisma/config`, which pins it to 3.21.0, and not reachable from external
+  input since only the local Prisma configuration is parsed; no Prisma 6.x
+  release fixes it). The official golang image pins `GOTOOLCHAIN=local`, so a
+  host with a cached `golang:1.27-bookworm` older than 1.27.4 must rebuild with
+  `docker compose build --pull`.
 
 ### Changed
 

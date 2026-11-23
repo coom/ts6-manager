@@ -35,6 +35,7 @@
       "ip-address": "^10.7.1",
       "postcss": "^8.5.18",
       "deepmerge-ts": "^8.0.0",
+      "effect@3": "^3.22.1",
       "zod": "^4.6.6"
     },
     "auditConfig": {
