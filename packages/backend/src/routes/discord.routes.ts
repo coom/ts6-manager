@@ -41,7 +41,26 @@ discordRoutes.get('/settings', async (req: Request, res: Response, next) => {
       defaultMusicBotId: s.defaultMusicBotId,
       serverConfigId: s.serverConfigId,
       virtualServerId: s.virtualServerId,
+      discreetMode: !!s.discreetMode,
     });
+  } catch (err) { next(err); }
+});
+
+// PUT /api/discord/discreet-mode - toggle the plain bot nickname (no bridge reload)
+discordRoutes.put('/discreet-mode', async (req: Request, res: Response, next) => {
+  try {
+    const enabled = req.body?.enabled;
+    if (typeof enabled !== 'boolean') {
+      res.status(400).json({ error: 'enabled must be a boolean' });
+      return;
+    }
+    const bridge: DiscordBridge | undefined = req.app.locals.discordBridge;
+    if (!bridge) {
+      res.status(503).json({ error: 'Bridge not initialized' });
+      return;
+    }
+    await bridge.setDiscreetMode(enabled);
+    res.json({ discreetMode: enabled });
   } catch (err) { next(err); }
 });
 
@@ -94,7 +113,7 @@ discordRoutes.put('/settings', async (req: Request, res: Response, next) => {
 // GET /api/discord/status — bridge connection state for the UI badge
 discordRoutes.get('/status', (req: Request, res: Response) => {
   const bridge: DiscordBridge | undefined = req.app.locals.discordBridge;
-  res.json(bridge?.getStatus() ?? { enabled: false, running: false, error: 'Bridge not initialized', guildName: null, warnings: [] });
+  res.json(bridge?.getStatus() ?? { enabled: false, running: false, error: 'Bridge not initialized', guildName: null, warnings: [], discreetMode: false });
 });
 
 // GET /api/discord/guilds — servers the bot has been invited to
