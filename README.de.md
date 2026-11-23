@@ -294,7 +294,7 @@ networks:
 
 ## Entwicklung
 
-Voraussetzungen: Node.js 20+, pnpm 9+
+Voraussetzungen: Node.js 22+, pnpm 9+
 
 ```bash
 pnpm install

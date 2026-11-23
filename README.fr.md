@@ -293,7 +293,7 @@ networks:
 
 ## Développement
 
-Prérequis : Node.js 20+, pnpm 9+
+Prérequis : Node.js 22+, pnpm 9+
 
 ```bash
 pnpm install

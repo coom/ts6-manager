@@ -1,10 +1,12 @@
 # syntax=docker/dockerfile:1.4
-# Node 20 reached end-of-life in April 2026. The eol job in CI fails 60 days
-# before this line does.
-FROM node:22-bookworm-slim AS base
+# Node 26 is the Active LTS (security until 2029-04-30). Node 22 leaves security
+# support on 2027-04-30 and the eol job in CI fails 60 days before that.
+FROM node:26-bookworm-slim AS base
 # The npm bundled with the Node image lags behind and prints upgrade notices
 # on every npx invocation at container start.
-RUN npm install -g npm@11 && corepack enable && corepack prepare pnpm@9 --activate
+# corepack is no longer bundled from Node 25: pnpm comes from npm (same major
+# as CI's pnpm/action-setup version: 9).
+RUN npm install -g npm@11 pnpm@9
 
 # Install system deps: openssl (Prisma), ffmpeg (audio), python3 (yt-dlp)
 # yt-dlp lives in its own venv instead of polluting the system Python
@@ -27,14 +29,15 @@ ENV PATH="/opt/yt-dlp/bin:$PATH"
 WORKDIR /app
 
 FROM base AS build
-# Toolchain for native modules (@discordjs/opus compiles from source);
-# build stage only — the production stage copies the compiled node_modules.
+# Toolchain for native modules: fallback build of @discordjs/opus when no
+# prebuilt matches, and cpu-features (ssh2). Build stage only; the production
+# stage copies the compiled node_modules.
 RUN apt-get update && \
     apt-get install -y --no-install-recommends build-essential && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Dependency layer: copy ONLY the workspace manifests + lockfile, then install.
-# This layer — which includes the slow native compilation of @discordjs/opus —
+# This layer, which includes the native module install (@discordjs/opus),
 # is cached by BuildKit and only re-runs when a package.json or the lockfile
 # changes, NOT on every source edit. (Previously a single `COPY . .` before the
 # install invalidated this on any file change, recompiling opus every build.)

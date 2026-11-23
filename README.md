@@ -294,7 +294,7 @@ networks:
 
 ## Development
 
-Requires: Node.js 20+, pnpm 9+
+Requires: Node.js 22+, pnpm 9+
 
 ```bash
 pnpm install

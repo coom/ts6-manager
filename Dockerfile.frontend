@@ -1,8 +1,10 @@
 # syntax=docker/dockerfile:1.4
-# Node 20 reached end-of-life in April 2026. The eol job in CI fails 60 days
-# before this line does.
-FROM node:22-bookworm-slim AS base
-RUN corepack enable && corepack prepare pnpm@9 --activate
+# Node 26 is the Active LTS (security until 2029-04-30). Node 22 leaves security
+# support on 2027-04-30 and the eol job in CI fails 60 days before that.
+FROM node:26-bookworm-slim AS base
+# corepack is no longer bundled from Node 25: pnpm comes from npm (same major
+# as CI's pnpm/action-setup version: 9).
+RUN npm install -g pnpm@9
 WORKDIR /app
 
 # Copy everything at once to avoid BuildKit ordering bug on Windows

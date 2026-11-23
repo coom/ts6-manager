@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "optionalDependencies": {
-    "@discordjs/opus": "^0.10.0"
+    "@discordjs/opus": "^0.11.0"
   },
   "dependencies": {
     "@discordjs/voice": "^0.19.2",

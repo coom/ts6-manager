@@ -111,6 +111,15 @@ Full security review of the codebase. Twelve issues, three of them high severity
 
 ### Changed
 
+- **Images and CI on Node 26** (Active LTS, security fixes until 2029-04-30;
+  Node 22 security support ends 2027-04-30). The backend and frontend images
+  build from `node:26-bookworm-slim` (pnpm is installed with npm there, as
+  corepack is no longer bundled from Node 25), and CI runs on Node 26.
+  `pnpm/action-setup`, `docker/setup-buildx-action` and
+  `docker/build-push-action` moved to their Node 24 majors (v6, v4, v7, no input
+  we use changed). `@discordjs/opus` is now 0.11, which ships a prebuilt binary
+  for Node 26, and `engines.node` is `>=22`. Hosts rebuilding images get the new
+  base image with `docker compose build --pull`.
 - **BREAKING — `JWT_SECRET` and `ENCRYPTION_KEY` are now required in every
   environment**, minimum 32 characters. They previously fell back to a published
   default, and the guard only fired when `NODE_ENV` was exactly `production`,
@@ -237,8 +246,8 @@ Full security review of the codebase. Twelve issues, three of them high severity
   Node, Go and Debian versions pinned in the Dockerfiles, `go.mod` and `ci.yml`,
   fails 60 days before any of them reaches end of life and warns once one has
   left active support; for Go, which only patches its two latest releases, it
-  warns as soon as a newer release ships. `node:22-slim` is now spelled
-  `node:22-bookworm-slim` (the same image) so the Debian release is visible.
+  warns as soon as a newer release ships. The Node image tag now names its
+  Debian release (`-bookworm-slim`, the same image) so it is visible.
 - Each Docker image is scanned with Trivy for high and critical vulnerabilities
   in its system packages that already have a fix. Trivy is installed from its
   release archive with a pinned checksum rather than through
