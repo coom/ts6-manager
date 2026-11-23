@@ -13,7 +13,7 @@ RUN pnpm --filter @ts6/common run build
 RUN pnpm --filter @ts6/frontend run build
 
 # Production: serve with nginx, running unprivileged (no root in the container)
-FROM nginxinc/nginx-unprivileged:stable-alpine AS production
+FROM nginx/nginx-unprivileged:stable-alpine AS production
 
 COPY --from=build /app/packages/frontend/dist /usr/share/nginx/html
 

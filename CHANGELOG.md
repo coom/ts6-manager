@@ -99,9 +99,15 @@ Full security review of the codebase. Twelve issues, three of them high severity
   `Schema.TemplateLiteral`; pulled in only by the Prisma CLI through
   `@prisma/config`, which pins it to 3.21.0, and not reachable from external
   input since only the local Prisma configuration is parsed; no Prisma 6.x
-  release fixes it). The official golang image pins `GOTOOLCHAIN=local`, so a
-  host with a cached `golang:1.27-bookworm` older than 1.27.4 must rebuild with
-  `docker compose build --pull`.
+  release fixes it). The frontend image now starts from
+  `nginx/nginx-unprivileged`, where NGINX now publishes its unprivileged
+  images: the former `nginxinc/nginx-unprivileged` stopped at 1.30.6,
+  which the Trivy scan in CI flags for six HIGH and CRITICAL nginx CVEs fixed
+  in 1.30.7 (mail proxy, HTTP/2, HTTP/3, TLS, resolver). None of these
+  features is enabled in the generated configuration (plain HTTP on port 8080,
+  no `resolver`, no `mail` block). The official golang image pins
+  `GOTOOLCHAIN=local`, so a host with a cached `golang:1.27-bookworm` older
+  than 1.27.4 must rebuild with `docker compose build --pull`.
 
 ### Changed
 
