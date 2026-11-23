@@ -350,7 +350,12 @@
       "autoDeleteHint": "0 = conserver les messages. Supprime les notifs join/leave, now-playing et /stats après le délai pour éviter la pollution du canal (le panneau stats live n'est pas concerné).",
       "commandRoles": "Rôles autorisés pour les commandes",
       "commandRolesHint": "Vide = tout le monde peut utiliser les commandes. Choisis des rôles pour restreindre. Les administrateurs Discord et le propriétaire du serveur sont toujours autorisés.",
-      "commandRolesOffline": "Connecte le bot pour lister ses rôles."
+      "commandRolesOffline": "Connecte le bot pour lister ses rôles.",
+      "discreetMode": "Mode discret",
+      "discreetModeHint": "Appliqué immédiatement, sans Enregistrer : le bot garde son pseudo sans le nombre de connectés. Aussi basculable dans Discord avec /discret.",
+      "discreetModeOn": "Mode discret activé",
+      "discreetModeOff": "Mode discret désactivé",
+      "discreetModeFailed": "Impossible de changer le mode discret"
     },
     "spotify": {
       "title": "Spotify",

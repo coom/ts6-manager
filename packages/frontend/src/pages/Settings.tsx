@@ -4,7 +4,7 @@ import { usersApi } from '@/api/bots.api';
 import { authApi } from '@/api/auth.api';
 import { serversApi } from '@/api/servers.api';
 import { settingsApi, proxyApi, limitsApi } from '@/api/settings.api';
-import { discordApi, type DiscordSettings } from '@/api/discord.api';
+import { discordApi, type DiscordSettings, type DiscordStatus } from '@/api/discord.api';
 import { spotifyApi } from '@/api/spotify.api';
 import { musicCommandSettingsApi } from '@/api/music-command-settings.api';
 import { samlApi, type SamlSettings } from '@/api/saml.api';
@@ -936,6 +936,18 @@ function DiscordTab() {
     setForm({ ...settings, botToken: '' });
   }
 
+  // Never invalidates ['discord-settings']: its refetch would reseed the form and drop unsaved edits
+  const discreet = useMutation({
+    mutationFn: (enabled: boolean) => discordApi.setDiscreetMode(enabled),
+    onSuccess: (result) => {
+      qc.setQueryData(['discord-status'], (old: DiscordStatus | undefined) =>
+        old ? { ...old, discreetMode: result.discreetMode } : old);
+      qc.invalidateQueries({ queryKey: ['discord-status'] });
+      toast.success(t(result.discreetMode ? 'settings.discord.discreetModeOn' : 'settings.discord.discreetModeOff'));
+    },
+    onError: (err: any) => toast.error(err.response?.data?.error || t('settings.discord.discreetModeFailed')),
+  });
+
   const save = useMutation({
     mutationFn: () => discordApi.updateSettings({ ...form, botToken: form.botToken || undefined }),
     onSuccess: (result) => {
@@ -1077,6 +1089,20 @@ function DiscordTab() {
             )}
             <p className="text-[10px] text-muted-foreground">
               {t('settings.discord.watchChannelHint')}
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <Switch
+                checked={status?.discreetMode ?? settings?.discreetMode ?? false}
+                disabled={discreet.isPending}
+                onCheckedChange={(v) => discreet.mutate(v)}
+              />
+              <Label className="text-xs font-normal">{t('settings.discord.discreetMode')}</Label>
+            </div>
+            <p className="text-[10px] text-muted-foreground">
+              {t('settings.discord.discreetModeHint')}
             </p>
           </div>
 

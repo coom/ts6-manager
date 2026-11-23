@@ -350,7 +350,12 @@
       "autoDeleteHint": "0 = Nachrichten behalten. Entfernt Join/Leave-, Now-Playing- und /stats-Nachrichten nach der Verzögerung, um den Kanal sauber zu halten (das Live-Statspanel ist nicht betroffen).",
       "commandRoles": "Erlaubte Rollen für Befehle",
       "commandRolesHint": "Leer = alle dürfen die Befehle nutzen. Wähle Rollen, um den Zugriff einzuschränken. Discord-Administratoren und der Server-Inhaber sind immer erlaubt.",
-      "commandRolesOffline": "Verbinde den Bot, um seine Rollen aufzulisten."
+      "commandRolesOffline": "Verbinde den Bot, um seine Rollen aufzulisten.",
+      "discreetMode": "Diskreter Modus",
+      "discreetModeHint": "Wird sofort angewendet, ohne Speichern: Der Bot behält seinen einfachen Nickname, ohne die Anzahl der Verbundenen. Auch in Discord mit /discret umschaltbar.",
+      "discreetModeOn": "Diskreter Modus aktiviert",
+      "discreetModeOff": "Diskreter Modus deaktiviert",
+      "discreetModeFailed": "Diskreter Modus konnte nicht geändert werden"
     },
     "spotify": {
       "title": "Spotify",

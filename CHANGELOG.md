@@ -187,6 +187,12 @@ Full security review of the codebase. Twelve issues, three of them high severity
 
 ### Added
 
+- **Discord discreet mode.** A persisted setting that makes the bot keep its
+  plain nickname, without the member count. It is toggled by the new `/discret`
+  slash command, restricted to Manage Guild (hidden from other members, checked
+  again by the bot, the role list is not applied), or by a switch in the Discord
+  settings tab. The switch applies at once, without Save and without restarting
+  the bridge, and the Save button no longer touches it.
 - **Discord `/lyrics` visibility.** A required first option, `affichage`, picks
   who sees the lyrics: `Moi seul` (only the caller, follow-up chunks and errors
   included) or `Tout le salon` (the previous, public behaviour).

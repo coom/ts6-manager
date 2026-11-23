@@ -23,6 +23,7 @@ export interface DiscordSettings {
   defaultMusicBotId: number | null;
   serverConfigId: number | null;
   virtualServerId: number;
+  discreetMode: boolean;
 }
 
 export interface DiscordStatus {
@@ -31,6 +32,7 @@ export interface DiscordStatus {
   error: string | null;
   guildName: string | null;
   warnings: string[];
+  discreetMode: boolean;
 }
 
 export const discordApi = {
@@ -38,6 +40,8 @@ export const discordApi = {
   updateSettings: (data: Partial<DiscordSettings> & { botToken?: string }) =>
     api.put('/discord/settings', data, { timeout: 30000 }).then((r) => r.data),
   status: (): Promise<DiscordStatus> => api.get('/discord/status').then((r) => r.data),
+  setDiscreetMode: (enabled: boolean): Promise<{ discreetMode: boolean }> =>
+    api.put('/discord/discreet-mode', { enabled }).then((r) => r.data),
   guilds: (): Promise<Array<{ id: string; name: string }>> => api.get('/discord/guilds').then((r) => r.data),
   channels: (): Promise<{ text: Array<{ id: string; name: string }>; voice: Array<{ id: string; name: string }> }> =>
     api.get('/discord/channels').then((r) => r.data),

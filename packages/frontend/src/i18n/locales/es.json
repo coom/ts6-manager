@@ -350,7 +350,12 @@
       "autoDeleteHint": "0 = conservar los mensajes. Elimina los mensajes de entrada/salida, now-playing y /stats tras el tiempo indicado para evitar saturar el canal (el panel de estadísticas en vivo no se ve afectado).",
       "commandRoles": "Roles permitidos para los comandos",
       "commandRolesHint": "Vacío = todos pueden usar los comandos. Elige roles para restringir el acceso. Los administradores de Discord y el propietario del servidor siempre tienen permiso.",
-      "commandRolesOffline": "Conecta el bot para listar sus roles."
+      "commandRolesOffline": "Conecta el bot para listar sus roles.",
+      "discreetMode": "Modo discreto",
+      "discreetModeHint": "Se aplica de inmediato, sin Guardar: el bot mantiene su apodo sin el número de conectados. También se puede alternar en Discord con /discret.",
+      "discreetModeOn": "Modo discreto activado",
+      "discreetModeOff": "Modo discreto desactivado",
+      "discreetModeFailed": "No se pudo cambiar el modo discreto"
     },
     "spotify": {
       "title": "Spotify",

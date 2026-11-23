@@ -1,0 +1,10 @@
+{
+  "namespace": "settings",
+  "keys": {
+    "en": { "discord": { "discreetMode": "Discreet mode", "discreetModeHint": "Applied immediately, without Save: the bot keeps its plain nickname, without the member count. Also toggled in Discord with /discret.", "discreetModeOn": "Discreet mode on", "discreetModeOff": "Discreet mode off", "discreetModeFailed": "Could not change discreet mode" } },
+    "fr": { "discord": { "discreetMode": "Mode discret", "discreetModeHint": "Appliqué immédiatement, sans Enregistrer : le bot garde son pseudo sans le nombre de connectés. Aussi basculable dans Discord avec /discret.", "discreetModeOn": "Mode discret activé", "discreetModeOff": "Mode discret désactivé", "discreetModeFailed": "Impossible de changer le mode discret" } },
+    "de": { "discord": { "discreetMode": "Diskreter Modus", "discreetModeHint": "Wird sofort angewendet, ohne Speichern: Der Bot behält seinen einfachen Nickname, ohne die Anzahl der Verbundenen. Auch in Discord mit /discret umschaltbar.", "discreetModeOn": "Diskreter Modus aktiviert", "discreetModeOff": "Diskreter Modus deaktiviert", "discreetModeFailed": "Diskreter Modus konnte nicht geändert werden" } },
+    "es": { "discord": { "discreetMode": "Modo discreto", "discreetModeHint": "Se aplica de inmediato, sin Guardar: el bot mantiene su apodo sin el número de conectados. También se puede alternar en Discord con /discret.", "discreetModeOn": "Modo discreto activado", "discreetModeOff": "Modo discreto desactivado", "discreetModeFailed": "No se pudo cambiar el modo discreto" } },
+    "it": { "discord": { "discreetMode": "Modalità discreta", "discreetModeHint": "Applicata subito, senza Salva: il bot mantiene il suo nickname semplice, senza il numero di connessi. Si può attivare anche in Discord con /discret.", "discreetModeOn": "Modalità discreta attivata", "discreetModeOff": "Modalità discreta disattivata", "discreetModeFailed": "Impossibile cambiare la modalità discreta" } }
+  }
+}
