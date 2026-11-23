@@ -674,10 +674,10 @@ export class DiscordBridge {
     const settings = this.settings;
     if (!settings) return;
     // Presence events feed two independent features: connect/disconnect
-    // notifications and the member-count nickname. The nickname counter is
-    // on unless discreet mode is set (watched channel or whole server), so the bridge runs
-    // whenever a TS server is configured — Discord posts are gated
-    // separately in onTsEvent().
+    // notifications and the member-count nickname (watched channel or whole
+    // server). The bridge runs whenever a TS server is configured, even in
+    // discreet mode, because the mode can be switched off live. Discord posts
+    // are gated separately in onTsEvent().
     const wantsNotifications = !!(settings.notifyConnections && settings.notificationsChannelId);
     if (!settings.serverConfigId) {
       if (wantsNotifications) this.warnings.push('TS presence features enabled but no TS server configured');
@@ -803,8 +803,9 @@ export class DiscordBridge {
     tick();
   }
 
-  /** Rename the bot to "Base (N)", N = members of the watched channel — or of
-   *  the whole server when no channel is configured (music bots excluded). */
+  /** Rename the bot to "Base (N)", N = members of the watched channel (or of
+   *  the whole server when no channel is configured, music bots excluded),
+   *  or to the plain base name in discreet mode. */
   private async refreshMemberCountNickname(): Promise<void> {
     const settings = this.settings;
     if (!settings) return;
@@ -814,6 +815,9 @@ export class DiscordBridge {
     if (this.baseNickname === null) this.baseNickname = stripCountSuffix(me.displayName);
     const discreet = !!settings.discreetMode;
     const count = discreet ? 0 : await this.countChannelMembers(settings.notifyChannelId ?? null);
+    // The mode may have been toggled during the await: drop this stale tick,
+    // the toggle's own refresh applies the right nickname.
+    if (!!this.settings?.discreetMode !== discreet) return;
     const desired = targetNickname(this.baseNickname, count, discreet);
     if (desired === this.lastAppliedNickname) return;
     if (desired === me.displayName) {

@@ -945,7 +945,11 @@ function DiscordTab() {
       qc.invalidateQueries({ queryKey: ['discord-status'] });
       toast.success(t(result.discreetMode ? 'settings.discord.discreetModeOn' : 'settings.discord.discreetModeOff'));
     },
-    onError: (err: any) => toast.error(err.response?.data?.error || t('settings.discord.discreetModeFailed')),
+    onError: (err: any) => {
+      // The row may be written even if the request timed out: resync the switch
+      qc.invalidateQueries({ queryKey: ['discord-status'] });
+      toast.error(err.response?.data?.error || t('settings.discord.discreetModeFailed'));
+    },
   });
 
   const save = useMutation({
