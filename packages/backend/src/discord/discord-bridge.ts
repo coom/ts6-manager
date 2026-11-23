@@ -46,7 +46,7 @@ import {
   countChannelClients,
   listServerNicknames,
   stripCountSuffix,
-  formatCountNickname,
+  targetNickname,
   type MusicBotIdentity,
 } from './member-count.js';
 
@@ -60,6 +60,7 @@ export interface DiscordStatus {
   error: string | null;
   guildName: string | null;
   warnings: string[];
+  discreetMode: boolean;
 }
 
 export interface DiscordFlowMessage {
@@ -256,7 +257,21 @@ export class DiscordBridge {
       error: this.lastError,
       guildName: this.guild()?.name ?? null,
       warnings: this.warnings,
+      discreetMode: !!this.settings?.discreetMode,
     };
+  }
+
+  /** Persist the discreet-mode flag and refresh the nickname right away. Does not
+   *  restart the bridge; with no ready client the refresh is a no-op. */
+  async setDiscreetMode(enabled: boolean): Promise<void> {
+    const row = (await this.prisma.discordSettings.findFirst()) ?? (await this.prisma.discordSettings.create({ data: {} }));
+    const updated = await this.prisma.discordSettings.update({ where: { id: row.id }, data: { discreetMode: enabled } });
+    this.settings = this.settings ? { ...this.settings, discreetMode: enabled } : updated;
+    try {
+      await this.refreshMemberCountNickname();
+    } catch (err: any) {
+      console.error(`[Discord] Nickname refresh failed: ${err.message}`);
+    }
   }
 
   /** Guilds the bot is a member of — lets the UI offer a picker instead of a raw ID field. */
@@ -327,6 +342,10 @@ export class DiscordBridge {
       new SlashCommandBuilder().setName('leave').setDescription('Faire quitter le salon vocal au bot'),
       new SlashCommandBuilder().setName('commands').setDescription('Liste des commandes du bot (visible par toi seul)'),
       new SlashCommandBuilder().setName('commandes').setDescription('Liste des commandes du bot (alias de /commands)'),
+      new SlashCommandBuilder()
+        .setName('discret')
+        .setDescription('Mode discret on/off : pseudo sans le nombre de connectés (gestion du serveur)')
+        .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
     ].map((c) => c.toJSON());
   }
 
@@ -382,7 +401,27 @@ export class DiscordBridge {
     return isCommandAllowed({ allowedRoleIds, memberRoleIds, isAdmin, isOwner });
   }
 
+  /** /discret: toggle the discreet mode. Gated on ManageGuild (Administrator passes), not on the command role list. */
+  private async toggleDiscreetFromCommand(i: ChatInputCommandInteraction): Promise<void> {
+    if (!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+      await i.reply({ content: '⛔ Réservé aux personnes qui peuvent gérer le serveur.', ephemeral: true });
+      return;
+    }
+    await i.deferReply({ ephemeral: true });
+    const next = !this.settings?.discreetMode;
+    await this.setDiscreetMode(next);
+    await i.editReply(
+      next
+        ? "🤫 Mode discret activé : mon pseudo n'affiche plus le nombre de connectés."
+        : '🔢 Mode discret désactivé : mon pseudo affiche de nouveau le nombre de connectés.',
+    );
+  }
+
   private async handleCommand(i: ChatInputCommandInteraction): Promise<void> {
+    if (i.commandName === 'discret') {
+      await this.toggleDiscreetFromCommand(i);
+      return;
+    }
     if (!this.commandAllowed(i)) {
       await i.reply({ content: '⛔ Tu n\'as pas la permission d\'utiliser cette commande.', ephemeral: true });
       return;
@@ -636,7 +675,7 @@ export class DiscordBridge {
     if (!settings) return;
     // Presence events feed two independent features: connect/disconnect
     // notifications and the member-count nickname. The nickname counter is
-    // always on (watched channel or whole server), so the bridge runs
+    // on unless discreet mode is set (watched channel or whole server), so the bridge runs
     // whenever a TS server is configured — Discord posts are gated
     // separately in onTsEvent().
     const wantsNotifications = !!(settings.notifyConnections && settings.notificationsChannelId);
@@ -773,9 +812,14 @@ export class DiscordBridge {
     if (!me) return;
 
     if (this.baseNickname === null) this.baseNickname = stripCountSuffix(me.displayName);
-    const count = await this.countChannelMembers(settings.notifyChannelId ?? null);
-    const desired = formatCountNickname(this.baseNickname, count);
+    const discreet = !!settings.discreetMode;
+    const count = discreet ? 0 : await this.countChannelMembers(settings.notifyChannelId ?? null);
+    const desired = targetNickname(this.baseNickname, count, discreet);
     if (desired === this.lastAppliedNickname) return;
+    if (desired === me.displayName) {
+      this.lastAppliedNickname = desired;
+      return;
+    }
 
     try {
       await me.setNickname(desired);

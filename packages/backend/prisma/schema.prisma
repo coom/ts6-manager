@@ -305,6 +305,7 @@ model DiscordSettings {
   notifyBackTemplate     String?
   flowMessageTrigger     Boolean  @default(false)
   commandRoleIds         String?  // JSON array of Discord role IDs; null/empty = open to everyone
+  discreetMode           Boolean  @default(false) // true = plain nickname, no "(N)" count
   statsMessageId         String?
   voiceChannelId         String?
   defaultMusicBotId      Int?

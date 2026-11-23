@@ -48,3 +48,9 @@ export function formatCountNickname(base: string, count: number): string {
   const suffix = ` (${count})`;
   return base.slice(0, DISCORD_NICKNAME_MAX - suffix.length) + suffix;
 }
+
+/** Nickname the bot should wear: the plain base in discreet mode, otherwise
+ *  "Base (N)" via formatCountNickname. */
+export function targetNickname(base: string, count: number, discreet: boolean): string {
+  return formatCountNickname(base, discreet ? 0 : count);
+}

@@ -5,6 +5,7 @@ import {
   listServerNicknames,
   stripCountSuffix,
   formatCountNickname,
+  targetNickname,
   type MusicBotIdentity,
 } from './member-count.js';
 
@@ -117,5 +118,19 @@ describe('formatCountNickname', () => {
     const result = formatCountNickname(long, 12);
     expect(result.length).toBeLessThanOrEqual(32);
     expect(result.endsWith(' (12)')).toBe(true);
+  });
+});
+
+describe('targetNickname', () => {
+  it('drops the count in discreet mode', () => {
+    expect(targetNickname('E-Odyssey', 4, true)).toBe('E-Odyssey');
+    expect(targetNickname('E-Odyssey', 0, true)).toBe('E-Odyssey');
+  });
+  it('caps the plain name at 32 characters in discreet mode', () => {
+    expect(targetNickname('x'.repeat(40), 4, true)).toBe('x'.repeat(32));
+  });
+  it('matches formatCountNickname otherwise', () => {
+    expect(targetNickname('E-Odyssey', 4, false)).toBe(formatCountNickname('E-Odyssey', 4));
+    expect(targetNickname('E-Odyssey', 0, false)).toBe('E-Odyssey');
   });
 });
