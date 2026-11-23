@@ -1127,7 +1127,9 @@
       "playingRadio": "Riproduzione della radio",
       "playRadioFailed": "Riproduzione della radio non riuscita",
       "stationRemoved": "Stazione rimossa",
-      "widgetFailed": "Impossibile caricare il widget"
+      "widgetFailed": "Impossibile caricare il widget",
+      "uploadTooLarge": "{{name}} è troppo grande (max {{max}} MB)",
+      "uploadRejected": "{{name}} è stato rifiutato: {{reason}}"
     },
     "playDialog": {
       "title": "Riproduci musica",

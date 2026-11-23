@@ -1127,7 +1127,9 @@
       "playingRadio": "Playing radio",
       "playRadioFailed": "Failed to play radio",
       "stationRemoved": "Station removed",
-      "widgetFailed": "Failed to load player widget"
+      "widgetFailed": "Failed to load player widget",
+      "uploadTooLarge": "{{name}} is too large (max {{max}} MB)",
+      "uploadRejected": "{{name}} was refused: {{reason}}"
     },
     "playDialog": {
       "title": "Play Music",

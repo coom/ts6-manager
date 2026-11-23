@@ -1127,7 +1127,9 @@
       "playingRadio": "Radio wird abgespielt",
       "playRadioFailed": "Abspielen des Radios fehlgeschlagen",
       "stationRemoved": "Sender entfernt",
-      "widgetFailed": "Widget konnte nicht geladen werden"
+      "widgetFailed": "Widget konnte nicht geladen werden",
+      "uploadTooLarge": "{{name}} ist zu groß (max. {{max}} MB)",
+      "uploadRejected": "{{name}} wurde abgelehnt: {{reason}}"
     },
     "playDialog": {
       "title": "Musik abspielen",

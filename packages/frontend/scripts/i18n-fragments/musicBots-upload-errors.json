@@ -1,0 +1,35 @@
+{
+  "namespace": "musicBots",
+  "keys": {
+    "en": {
+      "toast": {
+        "uploadTooLarge": "{{name}} is too large (max {{max}} MB)",
+        "uploadRejected": "{{name}} was refused: {{reason}}"
+      }
+    },
+    "fr": {
+      "toast": {
+        "uploadTooLarge": "{{name}} est trop volumineux ({{max}} Mo max)",
+        "uploadRejected": "{{name}} refusé : {{reason}}"
+      }
+    },
+    "de": {
+      "toast": {
+        "uploadTooLarge": "{{name}} ist zu groß (max. {{max}} MB)",
+        "uploadRejected": "{{name}} wurde abgelehnt: {{reason}}"
+      }
+    },
+    "es": {
+      "toast": {
+        "uploadTooLarge": "{{name}} es demasiado grande (máx. {{max}} MB)",
+        "uploadRejected": "{{name}} fue rechazado: {{reason}}"
+      }
+    },
+    "it": {
+      "toast": {
+        "uploadTooLarge": "{{name}} è troppo grande (max {{max}} MB)",
+        "uploadRejected": "{{name}} è stato rifiutato: {{reason}}"
+      }
+    }
+  }
+}

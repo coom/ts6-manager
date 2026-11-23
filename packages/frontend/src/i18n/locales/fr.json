@@ -1127,7 +1127,9 @@
       "playingRadio": "Lecture de la radio",
       "playRadioFailed": "Échec de la lecture de la radio",
       "stationRemoved": "Station retirée",
-      "widgetFailed": "Échec du chargement du widget"
+      "widgetFailed": "Échec du chargement du widget",
+      "uploadTooLarge": "{{name}} est trop volumineux ({{max}} Mo max)",
+      "uploadRejected": "{{name}} refusé : {{reason}}"
     },
     "playDialog": {
       "title": "Lire de la musique",

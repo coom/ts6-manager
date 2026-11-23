@@ -43,6 +43,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { formatBytes } from '@/lib/utils';
 import type { MusicBotSummary, PlaybackState, SongInfo, PlaylistSummary, PlaylistDetail, YouTubeSearchResult, RadioStationInfo, RadioPreset } from '@ts6/common';
+import { MUSIC_UPLOAD_MAX_BYTES } from '@ts6/common';
 
 // ─── Helper ──────────────────────────────────────────────────────────────────
 
@@ -780,7 +781,18 @@ function LibraryTab() {
       formData.append('file', file);
       uploadSong.mutate({ configId, formData }, {
         onSuccess: () => toast.success(t('musicBots.toast.uploaded', { name: file.name })),
-        onError: () => toast.error(t('musicBots.toast.uploadFailed', { name: file.name })),
+        onError: (err: any) => {
+          const status = err?.response?.status;
+          const reason = err?.response?.data?.error;
+          if (status === 413) {
+            const max = Math.round(MUSIC_UPLOAD_MAX_BYTES / (1024 * 1024));
+            toast.error(t('musicBots.toast.uploadTooLarge', { name: file.name, max }));
+          } else if (status === 400 && typeof reason === 'string' && reason.trim()) {
+            toast.error(t('musicBots.toast.uploadRejected', { name: file.name, reason }));
+          } else {
+            toast.error(t('musicBots.toast.uploadFailed', { name: file.name }));
+          }
+        },
       });
     });
     e.target.value = '';

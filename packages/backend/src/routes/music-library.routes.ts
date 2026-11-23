@@ -3,6 +3,7 @@ import { requireRole } from '../middleware/rbac.js';
 import { AppError } from '../middleware/error-handler.js';
 import { downloadYouTube, searchYouTube, getYouTubeUrlInfo } from '../voice/audio/youtube.js';
 import multer from 'multer';
+import { MUSIC_UPLOAD_MAX_BYTES } from '@ts6/common';
 import path from 'path';
 import fs from 'fs';
 import { spawn } from 'child_process';
@@ -10,7 +11,7 @@ import { randomUUID } from 'crypto';
 
 const MUSIC_DIR = process.env.MUSIC_DIR || '/data/music';
 const ALLOWED_EXTENSIONS = ['.mp3', '.wav', '.flac', '.ogg', '.opus', '.m4a', '.aac', '.wma', '.webm'];
-const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB
+const MAX_FILE_SIZE = MUSIC_UPLOAD_MAX_BYTES;
 
 // Ensure music directory exists
 if (!fs.existsSync(MUSIC_DIR)) {
