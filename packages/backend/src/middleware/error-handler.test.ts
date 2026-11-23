@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import multer from 'multer';
-import { errorHandler, AppError } from './error-handler.js';
+import { errorHandler, AppError, isMalformedMultipartError } from './error-handler.js';
 import type { Request, Response } from 'express';
 
 function run(err: Error) {
@@ -39,9 +39,31 @@ describe('errorHandler', () => {
     expect(json).toHaveBeenCalledWith({ error: 'Unsupported file type: .exe', details: undefined });
   });
 
+  it.each([
+    'Multipart: Boundary not found',
+    'Malformed content type',
+    'Missing Content-Type',
+    'Unsupported content type: text/plain',
+    'Malformed part header',
+    'Unexpected end of form',
+    'Unexpected end of file',
+  ])('maps the busboy error "%s" to 400 with its message', (message) => {
+    const { status, json } = run(new Error(message));
+    expect(status).toHaveBeenCalledWith(400);
+    expect(json).toHaveBeenCalledWith({ error: message });
+  });
+
   it('hides unknown errors behind a generic 500', () => {
-    const { status, json } = run(new Error('boom'));
-    expect(status).toHaveBeenCalledWith(500);
-    expect(json).toHaveBeenCalledWith({ error: 'Internal server error' });
+    for (const message of ['boom', 'something else', 'Unexpected end of form (extra)', 'Malformed urlencoded form']) {
+      const { status, json } = run(new Error(message));
+      expect(status).toHaveBeenCalledWith(500);
+      expect(json).toHaveBeenCalledWith({ error: 'Internal server error' });
+    }
+  });
+
+  it('isMalformedMultipartError matches only the exact busboy messages', () => {
+    expect(isMalformedMultipartError(new Error('Unexpected end of form'))).toBe(true);
+    expect(isMalformedMultipartError(new Error('something else'))).toBe(false);
+    expect(isMalformedMultipartError(new Error('prefix Unexpected end of form'))).toBe(false);
   });
 });

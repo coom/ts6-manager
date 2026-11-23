@@ -129,6 +129,12 @@ Full security review of the codebase. Twelve issues, three of them high severity
 
 ### Fixed
 
+- **Upload: malformed multipart requests answered 500.** A missing boundary, a
+  truncated body or a malformed part header makes busboy raise a plain `Error`
+  rather than a `MulterError`, so the client got a generic 500 for its own bad
+  request. `errorHandler` now recognises busboy's exact messages and answers 400
+  with the original message. Regression cover in `middleware/error-handler.test.ts`.
+
 - **Discord: stale global slash commands.** The bridge only registers guild
   commands, so a global command left on the application by an earlier program
   (e.g. `/commands`) stayed in the menu and timed out with "The application did
