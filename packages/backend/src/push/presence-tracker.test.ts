@@ -47,7 +47,7 @@ describe('PresenceTracker', () => {
   it('watch takes a silent baseline', async () => {
     const { onChange } = await watched([human('1', 'A'), human('2', 'B')]);
     expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange).toHaveBeenCalledWith({ configId: ID, count: 2, silent: true, diff: EMPTY });
+    expect(onChange).toHaveBeenCalledWith({ configId: ID, count: 2, silent: true, diff: EMPTY, at: expect.any(Date) });
   });
 
   it('debounces a burst into one change', async () => {
@@ -69,6 +69,7 @@ describe('PresenceTracker', () => {
       count: 5,
       silent: false,
       diff: { joined: ['C', 'D', 'E'], left: [] },
+      at: expect.any(Date),
     });
   });
 
@@ -115,7 +116,34 @@ describe('PresenceTracker', () => {
       count: 2,
       silent: false,
       diff: { joined: ['C'], left: ['A'] },
+      at: expect.any(Date),
     });
+  });
+
+  it('stamps each change with the time its snapshot was read', async () => {
+    const { state, readClientList, onChange, enter } = await watched([human('1', 'A')]);
+    expect(onChange.mock.calls[0][0].at).toEqual(new Date(Date.now()));
+    // A read that takes 300 ms: the stamp is its completion time.
+    state.list.push(human('2', 'B'));
+    readClientList.mockImplementationOnce(
+      () => new Promise((r) => setTimeout(() => r(state.list.map((c) => ({ ...c }))), 300)),
+    );
+    const t0 = Date.now();
+    enter();
+    await vi.advanceTimersByTimeAsync(PRESENCE_TIMING.debounceMs + 300);
+    expect(onChange).toHaveBeenCalledTimes(2);
+    expect(onChange.mock.calls[1][0].at).toEqual(new Date(t0 + PRESENCE_TIMING.debounceMs + 300));
+    // A change merged in the cooldown carries the time of its read, not of the flush.
+    state.list.push(human('3', 'C'));
+    enter();
+    await vi.advanceTimersByTimeAsync(PRESENCE_TIMING.debounceMs);
+    const readAt = Date.now();
+    expect(onChange).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(PRESENCE_TIMING.cooldownMs);
+    expect(onChange).toHaveBeenCalledTimes(3);
+    expect(onChange.mock.calls[2][0].diff).toEqual({ joined: ['C'], left: [] });
+    expect(onChange.mock.calls[2][0].at).toEqual(new Date(readAt));
+    expect(Date.now()).toBeGreaterThan(readAt);
   });
 
   it('reconnect inside the cooldown emits nothing', async () => {
@@ -141,7 +169,7 @@ describe('PresenceTracker', () => {
     bridge.emit('sshConnected', ID, 1);
     await vi.advanceTimersByTimeAsync(0);
     expect(onChange).toHaveBeenCalledTimes(2);
-    expect(onChange).toHaveBeenLastCalledWith({ configId: ID, count: 3, silent: true, diff: EMPTY });
+    expect(onChange).toHaveBeenLastCalledWith({ configId: ID, count: 3, silent: true, diff: EMPTY, at: expect.any(Date) });
   });
 
   it('rebaselines after 3 read failures', async () => {
@@ -159,7 +187,7 @@ describe('PresenceTracker', () => {
     bridge.emit('sshConnected', ID, 1);
     await vi.advanceTimersByTimeAsync(0);
     expect(onChange).toHaveBeenCalledTimes(2);
-    expect(onChange).toHaveBeenLastCalledWith({ configId: ID, count: 2, silent: true, diff: EMPTY });
+    expect(onChange).toHaveBeenLastCalledWith({ configId: ID, count: 2, silent: true, diff: EMPTY, at: expect.any(Date) });
   });
 
   it('rebaselines when the last good read is stale', async () => {
@@ -169,7 +197,7 @@ describe('PresenceTracker', () => {
     bridge.emit('sshConnected', ID, 1);
     await vi.advanceTimersByTimeAsync(0);
     expect(onChange).toHaveBeenCalledTimes(2);
-    expect(onChange).toHaveBeenLastCalledWith({ configId: ID, count: 2, silent: true, diff: EMPTY });
+    expect(onChange).toHaveBeenLastCalledWith({ configId: ID, count: 2, silent: true, diff: EMPTY, at: expect.any(Date) });
   });
 
   it('read failure keeps state and emits nothing', async () => {
@@ -234,7 +262,7 @@ describe('PresenceTracker', () => {
     tracker.watch(ID);
     await vi.advanceTimersByTimeAsync(0);
     expect(onChange).toHaveBeenCalledTimes(2);
-    expect(onChange).toHaveBeenLastCalledWith({ configId: ID, count: 2, silent: true, diff: EMPTY });
+    expect(onChange).toHaveBeenLastCalledWith({ configId: ID, count: 2, silent: true, diff: EMPTY, at: expect.any(Date) });
     // The debounce timer of the old state was cancelled.
     await vi.advanceTimersByTimeAsync(10000);
     expect(readClientList).toHaveBeenCalledTimes(1);
@@ -243,7 +271,7 @@ describe('PresenceTracker', () => {
     tracker.watch(ID);
     await vi.advanceTimersByTimeAsync(0);
     expect(onChange).toHaveBeenCalledTimes(3);
-    expect(onChange).toHaveBeenLastCalledWith({ configId: ID, count: 2, silent: true, diff: EMPTY });
+    expect(onChange).toHaveBeenLastCalledWith({ configId: ID, count: 2, silent: true, diff: EMPTY, at: expect.any(Date) });
   });
 
   it('never runs two reads of one server at once', async () => {
@@ -291,6 +319,7 @@ describe('PresenceTracker', () => {
       count: 2,
       silent: false,
       diff: { joined: ['B'], left: [] },
+      at: expect.any(Date),
     });
   });
 });

@@ -41,7 +41,6 @@ export class PushDispatcher {
     if (!config) return;
 
     const recipients = await resolveRecipients(this.prisma, change.configId);
-    const ts = new Date();
     const hasNames = !isEmptyDiff(change.diff);
     let ok = 0;
     let invalid = 0;
@@ -54,7 +53,7 @@ export class PushDispatcher {
         count: change.count,
         diff: change.diff,
         notify: !change.silent && !r.muted && hasNames,
-        ts,
+        ts: change.at,
       });
       const result = await this.sendOne(r.token, data);
       if (result === 'ok') ok++;

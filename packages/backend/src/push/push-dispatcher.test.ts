@@ -36,6 +36,7 @@ const change = (silent = false) => ({
   count: 2,
   diff: { joined: ['A'], left: [] },
   silent,
+  at: new Date('2026-11-29T10:00:00.000Z'),
 });
 
 describe('PushDispatcher', () => {
@@ -49,6 +50,11 @@ describe('PushDispatcher', () => {
     const { d, sent } = setup({});
     await d.dispatch(change(true));
     expect(sent.map((m) => m.data.notify)).toEqual(['0', '0', '0']);
+  });
+  it('uses the read time of the change as ts', async () => {
+    const { d, sent } = setup({});
+    await d.dispatch(change());
+    expect(sent.map((m) => m.data.ts)).toEqual(Array(3).fill('2026-11-29T10:00:00.000Z'));
   });
   it('does nothing when the server config is gone', async () => {
     const { d, sent } = setup({}, false);

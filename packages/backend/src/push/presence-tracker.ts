@@ -14,6 +14,8 @@ export interface PresenceChange {
   count: number;
   diff: PresenceDiff; // empty when silent
   silent: boolean; // true for baselines and rebaselines
+  /** When the emitted state was read (latest snapshot for a cooldown flush). */
+  at: Date;
 }
 
 export interface PresenceTrackerDeps {
@@ -256,8 +258,10 @@ export class PresenceTracker {
     const count = st.count ?? 0;
     st.lastEmittedCount = count;
     if (!silent) st.lastNotifyAt = this.now();
+    // Only emitted after a good read, so lastGoodReadAt is the snapshot time.
+    const at = new Date(st.lastGoodReadAt ?? this.now());
     try {
-      this.deps.onChange({ configId, count, diff, silent });
+      this.deps.onChange({ configId, count, diff, silent, at });
     } catch (err: any) {
       console.error(`[Presence] onChange failed for server ${configId}: ${err?.message ?? err}`);
     }
