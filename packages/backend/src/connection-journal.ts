@@ -51,7 +51,8 @@ export class ConnectionJournal {
   }
 
   async start(): Promise<void> {
-    await this.purgeOldEntries();
+    // A failed purge must not leave every server unwatched.
+    await this.purgeOldEntries().catch((err) => console.error(`[Journal] Purge failed: ${err.message}`));
     this.purgeTimer = setInterval(() => {
       this.purgeOldEntries().catch((err) => console.error(`[Journal] Purge failed: ${err.message}`));
     }, PURGE_INTERVAL_MS);

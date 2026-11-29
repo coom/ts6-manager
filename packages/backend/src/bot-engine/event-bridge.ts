@@ -16,6 +16,8 @@ export declare interface EventBridge {
 
 export class EventBridge extends EventEmitter {
   private connections: Map<string, SshQueryClient> = new Map();
+  /** Connect in progress per key, until its client is stored and connected. */
+  private pendingConnects: Map<string, Promise<void>> = new Map();
 
   constructor(private prisma: PrismaClient) {
     super();
@@ -28,10 +30,25 @@ export class EventBridge extends EventEmitter {
   async connectServer(configId: number, sid: number): Promise<void> {
     const key = this.makeKey(configId, sid);
     if (this.connections.has(key)) return;
+    // A second call while the config is being read would create a second
+    // client for the key, the first one left orphaned and reconnecting.
+    const pending = this.pendingConnects.get(key);
+    if (pending) return pending;
+    const attempt: Promise<void> = this.openConnection(configId, sid, key, () => this.pendingConnects.get(key) === attempt)
+      .finally(() => {
+        if (this.pendingConnects.get(key) === attempt) this.pendingConnects.delete(key);
+      });
+    this.pendingConnects.set(key, attempt);
+    return attempt;
+  }
 
+  /** `isCurrent` turns false when disconnectServer() or a newer connect
+   *  superseded this attempt while the config was being read. */
+  private async openConnection(configId: number, sid: number, key: string, isCurrent: () => boolean): Promise<void> {
     const serverConfig = await this.prisma.tsServerConfig.findUnique({
       where: { id: configId },
     });
+    if (!isCurrent()) return;
 
     if (!serverConfig) {
       console.warn(`[EventBridge] Server config ${configId} not found`);
@@ -83,7 +100,7 @@ export class EventBridge extends EventEmitter {
     } catch (err: any) {
       console.error(`[EventBridge] Initial SSH connection failed for ${key}: ${err.message}`);
       // Auto-reconnect is handled internally by SshQueryClient (unless fatal)
-      if (client.hasFatalError) {
+      if (client.hasFatalError && this.connections.get(key) === client) {
         this.connections.delete(key);
       }
     }
@@ -91,6 +108,7 @@ export class EventBridge extends EventEmitter {
 
   async disconnectServer(configId: number, sid: number): Promise<void> {
     const key = this.makeKey(configId, sid);
+    this.pendingConnects.delete(key);
     const client = this.connections.get(key);
     if (client) {
       client.destroy();
@@ -212,6 +230,7 @@ export class EventBridge extends EventEmitter {
       client.destroy();
     }
     this.connections.clear();
+    this.pendingConnects.clear();
 
     // NEW: command listener SSH connections
     for (const client of this.commandListeners.values()) {

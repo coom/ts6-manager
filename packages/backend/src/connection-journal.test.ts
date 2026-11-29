@@ -92,3 +92,17 @@ describe('ConnectionJournal.syncServers', () => {
     expect(bridge.connectServer).toHaveBeenCalledWith(2, 1);
   });
 });
+
+describe('ConnectionJournal.start', () => {
+  it('still watches the servers when the purge fails', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { journal, bridge, listener } = makeJournal([[row(1)]]);
+    (journal as any).prisma.appSetting = { findUnique: vi.fn().mockRejectedValue(new Error('db locked')) };
+    await journal.start();
+    expect(bridge.connectServer).toHaveBeenCalledWith(1, 1);
+    expect(listener.watch).toHaveBeenCalledWith(1);
+    expect(error.mock.calls[0][0]).toContain('[Journal] Purge failed');
+    await journal.stop();
+    error.mockRestore();
+  });
+});
