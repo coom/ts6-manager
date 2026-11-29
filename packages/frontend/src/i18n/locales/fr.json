@@ -91,7 +91,8 @@
       "discord": "Discord",
       "spotify": "Spotify",
       "musicCommands": "Music Bot",
-      "saml": "SSO / SAML"
+      "saml": "SSO / SAML",
+      "mobile": "Notifications mobiles"
     },
     "account": {
       "changePassword": "Changer le mot de passe",
@@ -1281,5 +1282,37 @@
     "truncated": "{{n}} au-delà de la limite",
     "failed": "Échec de l'import de la playlist",
     "lost": "Suivi de l'import perdu — l'opération est peut-être terminée ou le serveur a redémarré"
+  },
+  "push": {
+    "firebaseTitle": "Firebase",
+    "enable": "Activer les notifications mobiles",
+    "configured": "Configuré",
+    "notConfigured": "Non configuré",
+    "projectId": "ID du projet",
+    "serviceAccount": "Clé de compte de service (JSON)",
+    "serviceAccountPlaceholder": "Collez ici le JSON du compte de service (écriture seule, jamais réaffiché)",
+    "chooseFile": "Choisir un fichier .json",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "toastSaved": "Paramètres des notifications mobiles enregistrés",
+    "toastSaveFailed": "Échec de l'enregistrement des paramètres",
+    "toastFileFailed": "Impossible de lire le fichier",
+    "helpTitle": "Configuration",
+    "helpStep1": "Créez un projet Firebase dans la console Firebase.",
+    "helpStep2": "Ajoutez l'application Android à ce projet.",
+    "helpStep3": "Téléchargez une clé de compte de service (Paramètres du projet, Comptes de service, Générer une nouvelle clé privée) puis collez-la ou importez-la ici.",
+    "devicesTitle": "Mes appareils",
+    "colLabel": "Nom",
+    "colPlatform": "Plateforme",
+    "colLastSeen": "Dernière activité",
+    "noDevices": "Aucun appareil enregistré pour le moment",
+    "revoke": "Révoquer",
+    "revokeConfirmTitle": "Révoquer cet appareil ?",
+    "revokeConfirmDescription": "Cet appareil ne recevra plus de notifications tant qu'il ne s'enregistre pas de nouveau.",
+    "toastRevoked": "Appareil révoqué",
+    "toastRevokeFailed": "Échec de la révocation de l'appareil",
+    "sendTest": "Envoyer une notification de test",
+    "toastTestSent": "Notification de test envoyée à {{count}} appareil(s)",
+    "toastTestFailed": "Échec de l'envoi de la notification de test"
   }
 }

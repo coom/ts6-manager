@@ -91,7 +91,8 @@
       "discord": "Discord",
       "spotify": "Spotify",
       "musicCommands": "Music Bot",
-      "saml": "SSO / SAML"
+      "saml": "SSO / SAML",
+      "mobile": "Mobile notifications"
     },
     "account": {
       "changePassword": "Change Password",
@@ -1281,5 +1282,37 @@
     "truncated": "{{n}} beyond the limit",
     "failed": "Playlist import failed",
     "lost": "Lost track of the import — the job may have finished or the server restarted"
+  },
+  "push": {
+    "firebaseTitle": "Firebase",
+    "enable": "Enable mobile notifications",
+    "configured": "Configured",
+    "notConfigured": "Not configured",
+    "projectId": "Project ID",
+    "serviceAccount": "Service account key (JSON)",
+    "serviceAccountPlaceholder": "Paste the service account JSON here (write-only, never shown again)",
+    "chooseFile": "Choose a .json file",
+    "save": "Save",
+    "saving": "Saving...",
+    "toastSaved": "Mobile notification settings saved",
+    "toastSaveFailed": "Failed to save settings",
+    "toastFileFailed": "Could not read the file",
+    "helpTitle": "Setup",
+    "helpStep1": "Create a Firebase project in the Firebase console.",
+    "helpStep2": "Add the Android app to that project.",
+    "helpStep3": "Download a service account key (Project settings, Service accounts, Generate new private key) and paste or upload it here.",
+    "devicesTitle": "My devices",
+    "colLabel": "Label",
+    "colPlatform": "Platform",
+    "colLastSeen": "Last seen",
+    "noDevices": "No device registered yet",
+    "revoke": "Revoke",
+    "revokeConfirmTitle": "Revoke this device?",
+    "revokeConfirmDescription": "This device will stop receiving notifications until it registers again.",
+    "toastRevoked": "Device revoked",
+    "toastRevokeFailed": "Failed to revoke the device",
+    "sendTest": "Send a test notification",
+    "toastTestSent": "Test notification sent to {{count}} device(s)",
+    "toastTestFailed": "Failed to send the test notification"
   }
 }

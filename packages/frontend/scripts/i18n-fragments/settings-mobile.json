@@ -1,0 +1,10 @@
+{
+  "namespace": "settings",
+  "keys": {
+    "en": { "tabs": { "mobile": "Mobile notifications" } },
+    "fr": { "tabs": { "mobile": "Notifications mobiles" } },
+    "de": { "tabs": { "mobile": "Mobile Benachrichtigungen" } },
+    "es": { "tabs": { "mobile": "Notificaciones móviles" } },
+    "it": { "tabs": { "mobile": "Notifiche mobili" } }
+  }
+}

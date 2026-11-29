@@ -91,7 +91,8 @@
       "discord": "Discord",
       "spotify": "Spotify",
       "musicCommands": "Music Bot",
-      "saml": "SSO / SAML"
+      "saml": "SSO / SAML",
+      "mobile": "Notificaciones móviles"
     },
     "account": {
       "changePassword": "Cambiar contraseña",
@@ -1281,5 +1282,37 @@
     "truncated": "{{n}} por encima del límite",
     "failed": "Error al importar la lista",
     "lost": "Se perdió el seguimiento de la importación — puede que haya terminado o que el servidor se haya reiniciado"
+  },
+  "push": {
+    "firebaseTitle": "Firebase",
+    "enable": "Activar notificaciones móviles",
+    "configured": "Configurado",
+    "notConfigured": "No configurado",
+    "projectId": "ID del proyecto",
+    "serviceAccount": "Clave de cuenta de servicio (JSON)",
+    "serviceAccountPlaceholder": "Pega aquí el JSON de la cuenta de servicio (solo escritura, no se vuelve a mostrar)",
+    "chooseFile": "Elegir un archivo .json",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "toastSaved": "Ajustes de notificaciones móviles guardados",
+    "toastSaveFailed": "No se pudieron guardar los ajustes",
+    "toastFileFailed": "No se pudo leer el archivo",
+    "helpTitle": "Configuración",
+    "helpStep1": "Crea un proyecto de Firebase en la consola de Firebase.",
+    "helpStep2": "Añade la aplicación Android a ese proyecto.",
+    "helpStep3": "Descarga una clave de cuenta de servicio (Configuración del proyecto, Cuentas de servicio, Generar nueva clave privada) y pégala o súbela aquí.",
+    "devicesTitle": "Mis dispositivos",
+    "colLabel": "Nombre",
+    "colPlatform": "Plataforma",
+    "colLastSeen": "Última actividad",
+    "noDevices": "Aún no hay ningún dispositivo registrado",
+    "revoke": "Revocar",
+    "revokeConfirmTitle": "¿Revocar este dispositivo?",
+    "revokeConfirmDescription": "Este dispositivo dejará de recibir notificaciones hasta que se registre de nuevo.",
+    "toastRevoked": "Dispositivo revocado",
+    "toastRevokeFailed": "No se pudo revocar el dispositivo",
+    "sendTest": "Enviar una notificación de prueba",
+    "toastTestSent": "Notificación de prueba enviada a {{count}} dispositivo(s)",
+    "toastTestFailed": "No se pudo enviar la notificación de prueba"
   }
 }

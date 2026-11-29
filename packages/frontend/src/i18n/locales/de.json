@@ -91,7 +91,8 @@
       "discord": "Discord",
       "spotify": "Spotify",
       "musicCommands": "Music-Bot",
-      "saml": "SSO / SAML"
+      "saml": "SSO / SAML",
+      "mobile": "Mobile Benachrichtigungen"
     },
     "account": {
       "changePassword": "Passwort ändern",
@@ -1281,5 +1282,37 @@
     "truncated": "{{n}} über dem Limit",
     "failed": "Playlist-Import fehlgeschlagen",
     "lost": "Import-Status verloren — der Vorgang ist möglicherweise abgeschlossen oder der Server wurde neu gestartet"
+  },
+  "push": {
+    "firebaseTitle": "Firebase",
+    "enable": "Mobile Benachrichtigungen aktivieren",
+    "configured": "Konfiguriert",
+    "notConfigured": "Nicht konfiguriert",
+    "projectId": "Projekt-ID",
+    "serviceAccount": "Dienstkonto-Schlüssel (JSON)",
+    "serviceAccountPlaceholder": "Dienstkonto-JSON hier einfügen (nur schreibend, wird nie wieder angezeigt)",
+    "chooseFile": "Eine .json-Datei auswählen",
+    "save": "Speichern",
+    "saving": "Speichern...",
+    "toastSaved": "Einstellungen für mobile Benachrichtigungen gespeichert",
+    "toastSaveFailed": "Einstellungen konnten nicht gespeichert werden",
+    "toastFileFailed": "Datei konnte nicht gelesen werden",
+    "helpTitle": "Einrichtung",
+    "helpStep1": "Erstelle in der Firebase-Konsole ein Firebase-Projekt.",
+    "helpStep2": "Füge diesem Projekt die Android-App hinzu.",
+    "helpStep3": "Lade einen Dienstkonto-Schlüssel herunter (Projekteinstellungen, Dienstkonten, Neuen privaten Schlüssel generieren) und füge ihn hier ein oder lade ihn hoch.",
+    "devicesTitle": "Meine Geräte",
+    "colLabel": "Name",
+    "colPlatform": "Plattform",
+    "colLastSeen": "Zuletzt gesehen",
+    "noDevices": "Noch kein Gerät registriert",
+    "revoke": "Widerrufen",
+    "revokeConfirmTitle": "Dieses Gerät widerrufen?",
+    "revokeConfirmDescription": "Dieses Gerät erhält keine Benachrichtigungen mehr, bis es sich erneut registriert.",
+    "toastRevoked": "Gerät widerrufen",
+    "toastRevokeFailed": "Gerät konnte nicht widerrufen werden",
+    "sendTest": "Testbenachrichtigung senden",
+    "toastTestSent": "Testbenachrichtigung an {{count}} Gerät(e) gesendet",
+    "toastTestFailed": "Testbenachrichtigung konnte nicht gesendet werden"
   }
 }
