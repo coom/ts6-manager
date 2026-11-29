@@ -65,12 +65,30 @@ describe('ConnectionJournal.syncServers', () => {
     const { journal, bridge } = makeJournal([[row(1)]]);
     (journal as any).watchListener = null;
     let active = 0; let maxActive = 0;
-    bridge.connectServer.mockImplementation(async () => {
+    (journal as any).prisma.tsServerConfig.findMany = vi.fn(async () => {
       active++; maxActive = Math.max(maxActive, active);
       await new Promise((r) => setTimeout(r, 5));
       active--;
+      return [row(1)];
     });
     await Promise.all([journal.syncServers(1), journal.syncServers(1)]);
     expect(maxActive).toBe(1);
+    expect(bridge.connectServer).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not wait for a slow connect', async () => {
+    const { journal, bridge, listener } = makeJournal([[row(1)]]);
+    bridge.connectServer.mockReturnValue(new Promise(() => {}));
+    await journal.syncServers();
+    expect(listener.watch).toHaveBeenCalledWith(1);
+  });
+
+  it('a second sync is not blocked by a hanging connect', async () => {
+    const { journal, bridge, listener } = makeJournal([[row(1)], [row(1), row(2)]]);
+    bridge.connectServer.mockReturnValueOnce(new Promise(() => {}));
+    await journal.syncServers();
+    await journal.syncServers();
+    expect(listener.watch).toHaveBeenCalledWith(2);
+    expect(bridge.connectServer).toHaveBeenCalledWith(2, 1);
   });
 });

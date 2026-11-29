@@ -87,11 +87,10 @@ export class ConnectionJournal {
       if (wasWatched) await this.eventBridge.disconnectServer(id, 1).catch(() => undefined);
       this.watched.add(id);
       // sid=1 is the default virtual server; the journal tracks the main one.
-      try {
-        await this.eventBridge.connectServer(id, 1);
-      } catch (err: any) {
+      // Not awaited: an unreachable host must not block the sync chain.
+      this.eventBridge.connectServer(id, 1).catch((err: any) => {
         console.error(`[Journal] SSH connect failed for server ${id}: ${err.message}`);
-      }
+      });
       this.watchListener?.watch(id);
     }
     console.log(`[Journal] Watching ${this.watched.size} TS server(s) for connections`);
