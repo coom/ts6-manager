@@ -33,13 +33,26 @@ describe('buildPresenceData', () => {
     expect(d.ts).toBe('2026-11-29T18:02:11.000Z');
   });
 
-  it('holds a 4 KB payload limit for 10 names of 64 characters', () => {
-    const d = buildPresenceData({
-      ...base,
-      diff: { joined: names(10, 64), left: names(10, 64) },
+  const bytes = (d: Record<string, string>) =>
+    Object.entries(d).reduce((n, [k, v]) => n + Buffer.byteLength(k) + Buffer.byteLength(v), 0);
+  const cases: Array<[string, string, string]> = [
+    ['64 CJK characters', '\u4e2d'.repeat(64), 'Srv'],
+    ['64 control characters', '\u0001'.repeat(64), 'Srv'],
+    ['64 ASCII characters with a 200-character serverName', 'a'.repeat(64), 'S'.repeat(200)],
+  ];
+  for (const [label, name, serverName] of cases) {
+    it(`stays within the byte budget for 10+10 names of ${label}`, () => {
+      const d = buildPresenceData({
+        ...base,
+        serverName,
+        diff: { joined: Array(10).fill(name), left: Array(10).fill(name) },
+      });
+      expect(bytes(d)).toBeLessThanOrEqual(3800);
+      expect(JSON.parse(d.joined).length + Number(d.joinedMore)).toBe(10);
+      expect(JSON.parse(d.left).length + Number(d.leftMore)).toBe(10);
+      expect(d.serverName.length).toBeLessThanOrEqual(64);
     });
-    expect(JSON.stringify(d).length).toBeLessThan(4096);
-  });
+  }
 });
 
 describe('buildFcmMessage', () => {

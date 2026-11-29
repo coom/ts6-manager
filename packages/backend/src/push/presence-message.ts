@@ -2,6 +2,7 @@ import type { PresenceDiff } from './presence-diff.js';
 
 const MAX_NAMES = 10;
 const MAX_NAME_LENGTH = 64;
+const MAX_PAYLOAD_BYTES = 3800;
 
 export interface PresenceDataInput {
   type: 'presence' | 'test';
@@ -18,14 +19,21 @@ function capNames(names: string[]): { kept: string[]; more: number } {
   return { kept, more: Math.max(0, names.length - kept.length) };
 }
 
+function byteSize(data: Record<string, string>): number {
+  return Object.entries(data).reduce(
+    (sum, [k, v]) => sum + Buffer.byteLength(k) + Buffer.byteLength(v),
+    0,
+  );
+}
+
 export function buildPresenceData(p: PresenceDataInput): Record<string, string> {
   const joined = capNames(p.diff.joined);
   const left = capNames(p.diff.left);
-  return {
+  const build = (): Record<string, string> => ({
     type: p.type,
     v: '1',
     serverConfigId: String(p.serverConfigId),
-    serverName: p.serverName,
+    serverName: p.serverName.slice(0, MAX_NAME_LENGTH),
     count: String(p.count),
     joined: JSON.stringify(joined.kept),
     left: JSON.stringify(left.kept),
@@ -33,7 +41,15 @@ export function buildPresenceData(p: PresenceDataInput): Record<string, string> 
     leftMore: String(left.more),
     notify: p.notify ? '1' : '0',
     ts: p.ts.toISOString(),
-  };
+  });
+  let data = build();
+  while (byteSize(data) > MAX_PAYLOAD_BYTES && (joined.kept.length > 0 || left.kept.length > 0)) {
+    const target = joined.kept.length >= left.kept.length ? joined : left;
+    target.kept.pop();
+    target.more++;
+    data = build();
+  }
+  return data;
 }
 
 export function buildFcmMessage(
