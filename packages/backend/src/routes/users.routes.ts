@@ -108,6 +108,8 @@ userRoutes.put('/:userId', async (req: Request, res: Response, next) => {
     }
 
     await prisma.user.update({ where: { id }, data });
+    // A password set by an admin may mean a compromised account: drop its push devices
+    if (req.body.password) await prisma.pushDevice.deleteMany({ where: { userId: id } });
     res.status(204).send();
   } catch (err) { next(err); }
 });

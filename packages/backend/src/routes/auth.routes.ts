@@ -169,6 +169,7 @@ authRoutes.post('/login/change-password', async (req: Request, res: Response, ne
     });
     // Invalidate any existing refresh tokens and trusted devices, then continue to MFA / session
     await prisma.refreshToken.deleteMany({ where: { userId: user.id } });
+    await prisma.pushDevice.deleteMany({ where: { userId: user.id } });
     await prisma.trustedDevice.deleteMany({ where: { userId: user.id } });
     clearTrustedCookie(res);
     const result = await gateAfterPassword(prisma, updated);
@@ -232,6 +233,7 @@ authRoutes.post('/refresh', async (req: Request, res: Response, next) => {
         // Reuse detected! Revoke entire token family
         console.warn(`[SECURITY] Refresh token reuse detected for user ${replaced.userId}. Revoking all tokens.`);
         await prisma.refreshToken.deleteMany({ where: { userId: replaced.userId } });
+        await prisma.pushDevice.deleteMany({ where: { userId: replaced.userId } });
       }
       throw new AppError(401, 'Invalid refresh token');
     }
@@ -483,6 +485,7 @@ authRoutes.put('/password', authMiddleware, async (req: Request, res: Response, 
 
     // Revoke all refresh tokens AND trusted devices on password change
     await prisma.refreshToken.deleteMany({ where: { userId: user.id } });
+    await prisma.pushDevice.deleteMany({ where: { userId: user.id } });
     await prisma.trustedDevice.deleteMany({ where: { userId: user.id } });
     clearTrustedCookie(res);
 
