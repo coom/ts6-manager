@@ -54,6 +54,8 @@ serverRoutes.post('/', requireRole('admin'), async (req: Request, res: Response,
     const pool: ConnectionPool = req.app.locals.connectionPool;
     pool.addClient(server.id, server.host, server.webqueryPort, apiKey, server.useHttps);
 
+    req.app.locals.connectionJournal?.syncServers(server.id).catch((err: any) => console.error(`[Journal] sync failed: ${err.message}`));
+
     res.status(201).json({ id: server.id, name: server.name });
   } catch (err) { next(err); }
 });
@@ -112,6 +114,8 @@ serverRoutes.put('/:configId', requireRole('admin'), async (req: Request, res: R
     const pool: ConnectionPool = req.app.locals.connectionPool;
     await pool.refreshClient(id);
 
+    req.app.locals.connectionJournal?.syncServers(id).catch((err: any) => console.error(`[Journal] sync failed: ${err.message}`));
+
     res.json({ id: server.id, name: server.name });
   } catch (err) { next(err); }
 });
@@ -125,6 +129,8 @@ serverRoutes.delete('/:configId', requireRole('admin'), async (req: Request, res
 
     const pool: ConnectionPool = req.app.locals.connectionPool;
     pool.removeClient(id);
+
+    req.app.locals.connectionJournal?.syncServers().catch((err: any) => console.error(`[Journal] sync failed: ${err.message}`));
 
     res.status(204).send();
   } catch (err) { next(err); }

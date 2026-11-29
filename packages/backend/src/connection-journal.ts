@@ -8,16 +8,47 @@ const RETENTION_KEY = 'journal.retentionDays';
 const DEFAULT_RETENTION_DAYS = 90;
 const PURGE_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
+export interface WatchListener {
+  watch(configId: number): void;
+  unwatch(configId: number): void;
+}
+
+/** Enabled servers with SSH credentials: the ones whose events we follow. */
+export function computeWatchSet(
+  servers: Array<{ id: number; enabled: boolean; sshUsername: string | null; sshPassword: string | null }>,
+): Set<number> {
+  return new Set(servers.filter((s) => s.enabled && s.sshUsername && s.sshPassword).map((s) => s.id));
+}
+
 /** Records web and TeamSpeak connection events and purges old rows. */
 export class ConnectionJournal {
-  private eventBridge: EventBridge | null = null;
+  private eventBridge: EventBridge;
   private purgeTimer: ReturnType<typeof setInterval> | null = null;
+  private watchListener: WatchListener | null = null;
+  private watched = new Set<number>();
+  private syncChain: Promise<void> = Promise.resolve();
 
   constructor(
     private prisma: PrismaClient,
     private pool: ConnectionPool,
     private voiceBotManager: VoiceBotManager,
-  ) {}
+  ) {
+    this.eventBridge = new EventBridge(prisma);
+    this.eventBridge.on('tsEvent', (configId, sid, eventName, data) => {
+      if (eventName !== 'notifycliententerview') return;
+      this.onClientEnter(configId, sid, data).catch((err) => {
+        console.error(`[Journal] enter-view handling failed: ${err.message}`);
+      });
+    });
+  }
+
+  setWatchListener(listener: WatchListener): void {
+    this.watchListener = listener;
+  }
+
+  getEventBridge(): EventBridge {
+    return this.eventBridge;
+  }
 
   async start(): Promise<void> {
     await this.purgeOldEntries();
@@ -25,34 +56,51 @@ export class ConnectionJournal {
       this.purgeOldEntries().catch((err) => console.error(`[Journal] Purge failed: ${err.message}`));
     }, PURGE_INTERVAL_MS);
 
-    // Subscribe to TS connect events on every enabled server with SSH creds.
-    const servers = await this.prisma.tsServerConfig.findMany({ where: { enabled: true } });
-    const withSsh = servers.filter((s: any) => s.sshUsername && s.sshPassword);
-    if (withSsh.length === 0) return;
+    await this.syncServers();
+  }
 
-    this.eventBridge = new EventBridge(this.prisma);
-    this.eventBridge.on('tsEvent', (configId, sid, eventName, data) => {
-      if (eventName !== 'notifycliententerview') return;
-      this.onClientEnter(configId, sid, data).catch((err) => {
-        console.error(`[Journal] enter-view handling failed: ${err.message}`);
-      });
-    });
+  /**
+   * Align the watched servers with the database. Calls are serialized.
+   * `reconnectId` forces a reconnect (new credentials) of that server when it
+   * was already watched; other watched servers are left untouched.
+   */
+  syncServers(reconnectId?: number): Promise<void> {
+    const run = this.syncChain.then(() => this.doSync(reconnectId));
+    this.syncChain = run.catch(() => undefined);
+    return run;
+  }
 
-    for (const server of withSsh) {
-      // sid=1 is the default virtual server; the journal tracks the main one.
-      this.eventBridge.connectServer(server.id, 1).catch((err) => {
-        console.error(`[Journal] SSH connect failed for server ${server.id}: ${err.message}`);
-      });
+  private async doSync(reconnectId?: number): Promise<void> {
+    const servers = await this.prisma.tsServerConfig.findMany();
+    const next = computeWatchSet(servers as any);
+
+    for (const id of [...this.watched]) {
+      if (next.has(id)) continue;
+      await this.eventBridge.disconnectServer(id, 1).catch(() => undefined);
+      this.watched.delete(id);
+      this.watchListener?.unwatch(id);
     }
-    console.log(`[Journal] Watching ${withSsh.length} TS server(s) for connections`);
+
+    for (const id of next) {
+      const wasWatched = this.watched.has(id);
+      if (wasWatched && id !== reconnectId) continue;
+      if (wasWatched) await this.eventBridge.disconnectServer(id, 1).catch(() => undefined);
+      this.watched.add(id);
+      // sid=1 is the default virtual server; the journal tracks the main one.
+      try {
+        await this.eventBridge.connectServer(id, 1);
+      } catch (err: any) {
+        console.error(`[Journal] SSH connect failed for server ${id}: ${err.message}`);
+      }
+      this.watchListener?.watch(id);
+    }
+    console.log(`[Journal] Watching ${this.watched.size} TS server(s) for connections`);
   }
 
   async stop(): Promise<void> {
     if (this.purgeTimer) { clearInterval(this.purgeTimer); this.purgeTimer = null; }
-    if (this.eventBridge) {
-      this.eventBridge.removeAllListeners();
-      this.eventBridge = null;
-    }
+    this.eventBridge.destroy();
+    this.watched.clear();
   }
 
   /** Record a web login attempt (fire-and-forget; never throws to the caller). */
