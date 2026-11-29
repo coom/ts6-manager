@@ -6,6 +6,8 @@ import {
   stripCountSuffix,
   formatCountNickname,
   targetNickname,
+  musicBotIdentityFor,
+  type BotEntry,
   type MusicBotIdentity,
 } from './member-count.js';
 
@@ -132,5 +134,33 @@ describe('targetNickname', () => {
   it('matches formatCountNickname otherwise', () => {
     expect(targetNickname('E-Odyssey', 4, false)).toBe(formatCountNickname('E-Odyssey', 4));
     expect(targetNickname('E-Odyssey', 0, false)).toBe('E-Odyssey');
+  });
+});
+
+describe('musicBotIdentityFor', () => {
+  const entry = (serverConfigId: number, ts3ClientId: number, status: string, nickname?: string): BotEntry => ({
+    bot: { currentConfig: { serverConfigId, nickname }, ts3ClientId, status },
+  });
+
+  it('keeps only bots of the given server', () => {
+    const id = musicBotIdentityFor([entry(1, 11, 'playing'), entry(2, 22, 'playing')], 1);
+    expect([...id.clids]).toEqual(['11']);
+  });
+
+  it('skips clid 0 and nicknames of stopped/error bots', () => {
+    const stopped = musicBotIdentityFor([entry(1, 0, 'stopped', 'DJ')], 1);
+    expect(stopped.clids.size).toBe(0);
+    expect(stopped.nicknames.size).toBe(0);
+    const errored = musicBotIdentityFor([entry(1, 0, 'error', 'DJ')], 1);
+    expect(errored.nicknames.size).toBe(0);
+    const playing = musicBotIdentityFor([entry(1, 0, 'playing', 'DJ')], 1);
+    expect(playing.clids.size).toBe(0);
+    expect([...playing.nicknames]).toEqual(['DJ']);
+  });
+
+  it('with null configId returns empty sets', () => {
+    const id = musicBotIdentityFor([entry(1, 11, 'playing', 'DJ')], null);
+    expect(id.clids.size).toBe(0);
+    expect(id.nicknames.size).toBe(0);
   });
 });

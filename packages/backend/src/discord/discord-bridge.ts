@@ -48,6 +48,7 @@ import {
   stripCountSuffix,
   targetNickname,
   type MusicBotIdentity,
+  musicBotIdentityFor,
 } from './member-count.js';
 
 const STATS_PANEL_INTERVAL_MS = 60_000;
@@ -917,17 +918,7 @@ export class DiscordBridge {
    *  not yet known), so it must not apply to stopped/errored bots — a human whose
    *  nickname collides with an inactive bot's name would be wrongly excluded. */
   private musicBotIdentity(): MusicBotIdentity {
-    const clids = new Set<string>();
-    const nicknames = new Set<string>();
-    for (const { bot } of this.voiceBotManager.getAllBots()) {
-      // clids are per-virtual-server integers — a bot's clid on another server
-      // must not exclude a human with the same clid on the watched server.
-      if (bot.currentConfig.serverConfigId !== this.settings?.serverConfigId) continue;
-      if (bot.ts3ClientId > 0) clids.add(String(bot.ts3ClientId));
-      const active = bot.status !== 'stopped' && bot.status !== 'error';
-      if (active && bot.currentConfig.nickname) nicknames.add(bot.currentConfig.nickname);
-    }
-    return { clids, nicknames };
+    return musicBotIdentityFor(this.voiceBotManager.getAllBots(), this.settings?.serverConfigId);
   }
 
   /** Number of real clients currently in the given TS channel — or on the
