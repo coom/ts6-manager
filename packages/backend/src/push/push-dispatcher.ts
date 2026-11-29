@@ -1,5 +1,5 @@
 import type { PrismaClient } from '../../generated/prisma/index.js';
-import type { FcmSender, SendResult } from './fcm.js';
+import type { FcmSender, SendOutcome } from './fcm.js';
 import { isEmptyDiff } from './presence-diff.js';
 import { buildFcmMessage, buildPresenceData } from './presence-message.js';
 import type { PresenceChange } from './presence-tracker.js';
@@ -23,9 +23,11 @@ export class PushDispatcher {
     }
   }
 
-  private async sendOne(token: string, data: Record<string, string>): Promise<SendResult> {
+  /** 'auth-error' means the OAuth token exchange failed: every other send of
+   *  the batch would fail the same way, so callers stop there. */
+  private async sendOne(token: string, data: Record<string, string>): Promise<SendOutcome> {
     try {
-      return await this.sender.send(buildFcmMessage(token, data));
+      return await this.sender.sendDetailed(buildFcmMessage(token, data));
     } catch (err) {
       console.error(`[Push] send to ${tail(token)} failed:`, (err as Error).message);
       return 'error';
@@ -45,6 +47,7 @@ export class PushDispatcher {
     let ok = 0;
     let invalid = 0;
     let failed = 0;
+    let skipped = 0;
     for (const r of recipients) {
       const data = buildPresenceData({
         type: 'presence',
@@ -60,9 +63,13 @@ export class PushDispatcher {
       else if (result === 'invalid-token') {
         invalid++;
         await this.deleteDevice(r.deviceId, r.token);
+      } else if (result === 'auth-error') {
+        skipped = recipients.length - ok - invalid - failed;
+        break;
       } else failed++;
     }
-    console.log(`[Push] server ${change.configId}: ${ok} sent, ${invalid} invalid, ${failed} failed`);
+    const tailNote = skipped > 0 ? `, ${skipped} skipped (OAuth failure)` : '';
+    console.log(`[Push] server ${change.configId}: ${ok} sent, ${invalid} invalid, ${failed} failed${tailNote}`);
   }
 
   async sendTest(userId: number): Promise<number> {
@@ -82,6 +89,7 @@ export class PushDispatcher {
       const result = await this.sendOne(d.fcmToken, data);
       if (result === 'ok') ok++;
       else if (result === 'invalid-token') await this.deleteDevice(d.id, d.fcmToken);
+      else if (result === 'auth-error') break;
     }
     return ok;
   }

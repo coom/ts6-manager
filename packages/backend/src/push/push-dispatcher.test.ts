@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PrismaClient } from '../../generated/prisma/index.js';
-import type { FcmSender, SendResult } from './fcm.js';
+import type { FcmSender, SendOutcome } from './fcm.js';
 import { PushDispatcher } from './push-dispatcher.js';
 
-function setup(results: Record<string, SendResult | 'throw'>, serverExists = true) {
+function setup(results: Record<string, SendOutcome | 'throw'>, serverExists = true) {
   const deleted: number[] = [];
   const sent: any[] = [];
   const dev = (id: number, muted: string | null) => ({
@@ -21,7 +21,7 @@ function setup(results: Record<string, SendResult | 'throw'>, serverExists = tru
   } as unknown as PrismaClient;
   const sender = {
     isReady: async () => true,
-    send: async (body: any) => {
+    sendDetailed: async (body: any) => {
       sent.push(body.message);
       const r = results[body.message.token] ?? 'ok';
       if (r === 'throw') throw new Error('boom');
@@ -40,6 +40,9 @@ const change = (silent = false) => ({
 });
 
 describe('PushDispatcher', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
   it('splits notify per muted device, survives failures and deletes invalid tokens', async () => {
     const { d, sent, deleted } = setup({ token1: 'throw', token2: 'invalid-token' });
     await d.dispatch(change());
@@ -55,6 +58,13 @@ describe('PushDispatcher', () => {
     const { d, sent } = setup({});
     await d.dispatch(change());
     expect(sent.map((m) => m.data.ts)).toEqual(Array(3).fill('2026-11-29T10:00:00.000Z'));
+  });
+  it('stops the dispatch when the OAuth token exchange fails', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const { d, sent, deleted } = setup({ token1: 'auth-error' });
+    await d.dispatch(change());
+    expect(sent.map((m) => m.token)).toEqual(['token1']);
+    expect(deleted).toEqual([]);
   });
   it('does nothing when the server config is gone', async () => {
     const { d, sent } = setup({}, false);
