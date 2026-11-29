@@ -33,6 +33,7 @@ model User {
   serverAccess   UserServerAccess[]
   refreshTokens  RefreshToken[]
   trustedDevices TrustedDevice[]
+  pushDevices    PushDevice[]
 
   @@unique([authProvider, externalId])
 }
@@ -370,4 +371,24 @@ model SAMLSettings {
   attrRole        String?
   roleAdminValue  String?
   updatedAt       DateTime @updatedAt
+}
+
+model PushDevice {
+  id             Int      @id @default(autoincrement())
+  userId         Int
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fcmToken       String   @unique
+  platform       String   @default("android")
+  label          String? // e.g. "Pixel 8", sent by the app
+  mutedServerIds String? // JSON array of serverConfigId with notifications off
+  createdAt      DateTime @default(now())
+  lastSeenAt     DateTime @default(now())
+}
+
+model PushSettings {
+  id                 Int      @id @default(autoincrement())
+  enabled            Boolean  @default(false)
+  serviceAccountJson String? // encrypted Firebase service account
+  projectId          String? // read from the JSON, shown in the UI
+  updatedAt          DateTime @updatedAt
 }
