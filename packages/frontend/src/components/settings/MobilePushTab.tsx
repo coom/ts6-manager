@@ -169,7 +169,7 @@ function DevicesCard() {
             <tbody>
               {devices.map((d) => (
                 <tr key={d.id} className="border-t">
-                  <td className="py-1.5 pr-2">{d.label}</td>
+                  <td className="py-1.5 pr-2">{d.label || '-'}</td>
                   <td className="py-1.5 pr-2">{d.platform}</td>
                   <td className="py-1.5 pr-2">
                     {d.lastSeenAt ? new Date(d.lastSeenAt).toLocaleString() : '-'}

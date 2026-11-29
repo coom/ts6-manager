@@ -8,7 +8,7 @@ export interface PushSettings {
 
 export interface PushDevice {
   id: number;
-  label: string;
+  label: string | null;
   platform: string;
   mutedServerIds: number[];
   createdAt: string;
