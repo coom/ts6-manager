@@ -203,9 +203,26 @@ Full security review of the codebase. Twelve issues, three of them high severity
   `Ã©tÃ©.mp3`), garbling the title and artist the music library derives from
   them. multer now decodes them as UTF-8; songs uploaded earlier keep their
   stored title.
+- **Connection journal follows server config changes.** The journal read the
+  list of servers once at startup, so a server added, edited or deleted in the
+  UI was ignored until the backend restarted. Create, update and delete now
+  start, restart or stop its journal at once.
 
 ### Added
 
+- **Mobile push notifications (backend and WebUI).** A companion Android app,
+  not in this repository yet, is required to receive them. A new
+  `PresenceTracker` follows the server-wide count of real clients (music bots
+  excluded, the same count as the Discord nickname) from SSH ServerQuery events
+  on virtual server 1 and pushes through Firebase Cloud Messaging on every
+  arrival and departure: about 2 s debounce, 10 s cooldown per server, silent
+  rebaseline after an outage. The FCM HTTP v1 sender is built on `jsonwebtoken`
+  and `axios`, without `firebase-admin`. New `PushDevice` and `PushSettings`
+  models, routes under `/api/push` (devices, presence, test, admin settings),
+  and a Settings > Mobile notifications tab where an admin pastes the Firebase service
+  account JSON, stored encrypted and never returned. Push devices are revoked
+  on password changes and on refresh-token reuse. Only nicknames, server name,
+  server id and count go through Google, never IP or country.
 - **Discord discreet mode.** A persisted setting that makes the bot keep its
   plain nickname, without the member count. It is toggled by the new `/discret`
   slash command, restricted to Manage Guild (hidden from other members, checked

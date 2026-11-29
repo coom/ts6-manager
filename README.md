@@ -128,6 +128,13 @@ Get started quickly with pre-built flow templates. Covers common use cases like 
 - The music bot can stream its audio into a Discord voice channel
 - Discord message trigger and send-message action available in the Bot Flow Engine
 
+### Mobile notifications (Android)
+Push notifications on your phone each time someone joins or leaves the TeamSpeak server. This repository provides the backend and WebUI side; a companion Android app (separate project) is required to receive the notifications.
+
+- The count is server-wide and counts real clients only (music bots excluded, same as the Discord nickname counter). One push per arrival or departure, with a short debounce and a per-server cooldown.
+- Requirements: SSH ServerQuery credentials on the TeamSpeak server (events are read over SSH, only virtual server 1 is watched) and a Firebase project that you own.
+- Setup: 1) create a Firebase project and add an Android app to it; 2) in Project settings > Service accounts, generate a new private key (JSON); 3) in TS6 Manager, open Settings > Mobile notifications, paste the JSON and enable notifications (the key is stored encrypted and never shown again); 4) sign in from the Android app and use the test button.
+- Privacy: only nicknames, server name, server id and the count go through Google (FCM), never IP addresses or countries. Push devices are revoked on password change.
 ### Video Streaming
 - Live video streaming from YouTube, Twitch, or direct URLs to TeamSpeak channels
 - WebRTC-based with Go sidecar relay (Pion) for low-latency delivery
