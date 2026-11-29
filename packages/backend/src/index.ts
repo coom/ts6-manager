@@ -10,6 +10,10 @@ import { VoiceBotManager } from './voice/voice-bot-manager.js';
 import { MusicCommandHandler } from './voice/music-command-handler.js';
 import { DiscordBridge } from './discord/discord-bridge.js';
 import { ConnectionJournal } from './connection-journal.js';
+import { FcmSender } from './push/fcm.js';
+import { PushDispatcher } from './push/push-dispatcher.js';
+import { PresenceTracker } from './push/presence-tracker.js';
+import { musicBotIdentityFor } from './discord/member-count.js';
 import { applyTrustProxy, loadTrustProxy } from './routes/settings.routes.js';
 import { loadSamlRuntime } from './auth/saml/saml-config.js';
 import { config } from './config.js';
@@ -169,6 +173,23 @@ async function main() {
   // Connection journal: web + TS connection logging (non-blocking)
   const connectionJournal = new ConnectionJournal(prisma, connectionPool, voiceBotManager);
   app.locals.connectionJournal = connectionJournal;
+
+  // Mobile push: presence tracker fed by the journal's SSH event bridge
+  const fcmSender = new FcmSender(prisma);
+  const pushDispatcher = new PushDispatcher(prisma, fcmSender);
+  const presenceTracker = new PresenceTracker({
+    readClientList: async (id) => (await connectionPool.getOrLoad(id)).execute(1, 'clientlist'),
+    botIdentity: (id) => musicBotIdentityFor(voiceBotManager.getAllBots(), id),
+    onChange: (c) => {
+      pushDispatcher.dispatch(c).catch((e) => console.error(`[Push] dispatch failed: ${e.message}`));
+    },
+  });
+  app.locals.fcmSender = fcmSender;
+  app.locals.pushDispatcher = pushDispatcher;
+  app.locals.presenceTracker = presenceTracker;
+  connectionJournal.setWatchListener(presenceTracker);
+  presenceTracker.attach(connectionJournal.getEventBridge());
+  presenceTracker.start();
   connectionJournal.start().catch((err) => {
     console.error(`[Journal] Failed to start: ${err.message}`);
   });
@@ -183,6 +204,7 @@ async function main() {
   const shutdown = async () => {
     console.log('\n[TS6 WebUI] Shutting down...');
     await discordBridge.stop();
+    presenceTracker.stop();
     await connectionJournal.stop();
     await voiceBotManager.stopAll();
     botEngine.destroy();
