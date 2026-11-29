@@ -14,6 +14,7 @@ import { FcmSender } from './push/fcm.js';
 import { PushDispatcher } from './push/push-dispatcher.js';
 import { PresenceTracker } from './push/presence-tracker.js';
 import { musicBotIdentityFor } from './discord/member-count.js';
+import { TSApiError } from './middleware/error-handler.js';
 import { applyTrustProxy, loadTrustProxy } from './routes/settings.routes.js';
 import { loadSamlRuntime } from './auth/saml/saml-config.js';
 import { config } from './config.js';
@@ -178,7 +179,15 @@ async function main() {
   const fcmSender = new FcmSender(prisma);
   const pushDispatcher = new PushDispatcher(prisma, fcmSender);
   const presenceTracker = new PresenceTracker({
-    readClientList: async (id) => (await connectionPool.getOrLoad(id)).execute(1, 'clientlist'),
+    readClientList: async (id) => {
+      try {
+        return await (await connectionPool.getOrLoad(id)).execute(1, 'clientlist');
+      } catch (err) {
+        // TS error 1281 (database_empty_result): nobody is connected.
+        if (err instanceof TSApiError && err.code === 1281) return [];
+        throw err;
+      }
+    },
     botIdentity: (id) => musicBotIdentityFor(voiceBotManager.getAllBots(), id),
     onChange: (c) => {
       pushDispatcher.dispatch(c).catch((e) => console.error(`[Push] dispatch failed: ${e.message}`));
