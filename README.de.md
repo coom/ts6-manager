@@ -131,10 +131,11 @@ Starten Sie schnell mit vorgefertigten Flow-Vorlagen. Deckt häufige Anwendungsf
 ### Mobile Benachrichtigungen (Android)
 Push-Benachrichtigungen auf dem Smartphone, sobald jemand den TeamSpeak-Server betritt oder verlässt. Dieses Repository liefert die Backend- und WebUI-Seite; zum Empfang wird eine Android-Begleit-App (separates Projekt) benötigt.
 
-- Die Zahl gilt für den ganzen Server und zählt nur echte Clients (Musik-Bots ausgenommen, wie der Discord-Nickname-Zähler). Eine Meldung pro Betreten oder Verlassen, mit kurzer Bündelung und einer Pause pro Server.
+- Die Zahl gilt für den ganzen Server und zählt nur echte Clients (Musik-Bots ausgenommen, wie der Discord-Nickname-Zähler). Betreten und Verlassen werden nach kurzer Wartezeit gebündelt, und Änderungen während der Pause pro Server werden zu einer einzigen Meldung zusammengefasst.
 - Voraussetzungen: SSH-ServerQuery-Zugangsdaten auf dem TeamSpeak-Server (Ereignisse werden per SSH gelesen, nur der virtuelle Server 1 wird überwacht) und ein eigenes Firebase-Projekt.
-- Einrichtung: 1) Firebase-Projekt erstellen und eine Android-App hinzufügen; 2) unter Projekteinstellungen > Dienstkonten einen neuen privaten Schlüssel (JSON) erzeugen; 3) in TS6 Manager Einstellungen > Mobile Benachrichtigungen öffnen, das JSON einfügen und Benachrichtigungen aktivieren (der Schlüssel wird verschlüsselt gespeichert und nie wieder angezeigt); 4) in der Android-App anmelden und die Testschaltfläche nutzen.
+- Einrichtung: 1) Firebase-Projekt erstellen und eine Android-App hinzufügen; 2) unter Projekteinstellungen > Dienstkonten einen neuen privaten Schlüssel (JSON) erzeugen; 3) in TS6 Manager Einstellungen > Mobile Benachrichtigungen öffnen, das JSON einfügen und Benachrichtigungen aktivieren (der Schlüssel wird verschlüsselt gespeichert und nie wieder angezeigt); 4) in der Android-App anmelden und dann die Testschaltfläche in der WebUI nutzen (Einstellungen > Reiter Mobile Benachrichtigungen), wo jeder Benutzer auch seine eigenen Geräte sieht und widerrufen kann.
 - Datenschutz: Nur Nicknames, Servername, Server-ID und die Anzahl laufen über Google (FCM), niemals IP-Adressen oder Länder. Geräte werden bei einer Passwortänderung widerrufen.
+
 ### Video-Streaming
 - Live-Video-Streaming von YouTube, Twitch oder direkten URLs in TeamSpeak-Kanäle
 - WebRTC-basiert mit Go-Sidecar-Relay (Pion) für latenzarme Übertragung

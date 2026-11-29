@@ -131,10 +131,11 @@ Démarrez rapidement grâce à des modèles de flux préconstruits. Couvre les c
 ### Notifications mobiles (Android)
 Des notifications push sur votre téléphone à chaque arrivée ou départ sur le serveur TeamSpeak. Ce dépôt fournit la partie backend et WebUI ; une application Android compagnon (projet séparé) est nécessaire pour les recevoir.
 
-- Le compteur est global au serveur et ne compte que les vrais clients (bots musicaux exclus, comme le compteur du pseudo Discord). Une notification par arrivée ou départ, avec un court délai de regroupement et un délai de répit par serveur.
+- Le compteur est global au serveur et ne compte que les vrais clients (bots musicaux exclus, comme le compteur du pseudo Discord). Les arrivées et départs sont regroupés après un court délai, et les changements survenus pendant le délai de répit par serveur sont fusionnés en une seule notification.
 - Prérequis : identifiants SSH ServerQuery sur le serveur TeamSpeak (les événements sont lus en SSH, seul le serveur virtuel 1 est surveillé) et un projet Firebase dont vous êtes propriétaire.
-- Mise en place : 1) créez un projet Firebase et ajoutez-y une application Android ; 2) dans Paramètres du projet > Comptes de service, générez une nouvelle clé privée (JSON) ; 3) dans TS6 Manager, ouvrez Paramètres > Notifications mobiles, collez le JSON et activez les notifications (la clé est stockée chiffrée et jamais réaffichée) ; 4) connectez-vous depuis l'application Android et utilisez le bouton de test.
+- Mise en place : 1) créez un projet Firebase et ajoutez-y une application Android ; 2) dans Paramètres du projet > Comptes de service, générez une nouvelle clé privée (JSON) ; 3) dans TS6 Manager, ouvrez Paramètres > Notifications mobiles, collez le JSON et activez les notifications (la clé est stockée chiffrée et jamais réaffichée) ; 4) connectez-vous depuis l'application Android, puis utilisez le bouton de test dans la WebUI (onglet Paramètres > Notifications mobiles), où chaque utilisateur voit aussi ses propres appareils et peut les révoquer.
 - Confidentialité : seuls les pseudos, le nom du serveur, son identifiant et le compteur transitent par Google (FCM), jamais les adresses IP ni les pays. Les appareils sont révoqués lors d'un changement de mot de passe.
+
 ### Diffusion vidéo
 - Diffusion vidéo en direct depuis YouTube, Twitch ou des URLs directes vers des canaux TeamSpeak
 - Basé sur WebRTC avec relais sidecar Go (Pion) pour une diffusion à faible latence

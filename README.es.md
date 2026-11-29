@@ -131,10 +131,11 @@ Empieza rápidamente con plantillas de flujo predefinidas. Cubre casos de uso co
 ### Notificaciones móviles (Android)
 Notificaciones push en el móvil cada vez que alguien entra o sale del servidor TeamSpeak. Este repositorio aporta la parte de backend y WebUI; para recibirlas hace falta una aplicación Android complementaria (proyecto aparte).
 
-- El recuento es de todo el servidor y solo cuenta clientes reales (bots de música excluidos, igual que el contador del apodo de Discord). Una notificación por entrada o salida, con una breve espera de agrupación y un tiempo de reposo por servidor.
+- El recuento es de todo el servidor y solo cuenta clientes reales (bots de música excluidos, igual que el contador del apodo de Discord). Las entradas y salidas se agrupan tras una breve espera, y los cambios ocurridos durante el tiempo de reposo por servidor se combinan en una sola notificación.
 - Requisitos: credenciales SSH de ServerQuery en el servidor TeamSpeak (los eventos se leen por SSH, solo se vigila el servidor virtual 1) y un proyecto de Firebase propio.
-- Configuración: 1) crea un proyecto de Firebase y añade una app Android; 2) en Configuración del proyecto > Cuentas de servicio, genera una nueva clave privada (JSON); 3) en TS6 Manager, abre Ajustes > Notificaciones móviles, pega el JSON y activa las notificaciones (la clave se guarda cifrada y no se vuelve a mostrar); 4) inicia sesión desde la app Android y usa el botón de prueba.
+- Configuración: 1) crea un proyecto de Firebase y añade una app Android; 2) en Configuración del proyecto > Cuentas de servicio, genera una nueva clave privada (JSON); 3) en TS6 Manager, abre Ajustes > Notificaciones móviles, pega el JSON y activa las notificaciones (la clave se guarda cifrada y no se vuelve a mostrar); 4) inicia sesión desde la app Android y usa el botón de prueba en la WebUI (Ajustes > pestaña Notificaciones móviles), donde cada usuario también ve y puede revocar sus propios dispositivos.
 - Privacidad: solo los apodos, el nombre del servidor, su identificador y el recuento pasan por Google (FCM), nunca las IP ni los países. Los dispositivos se revocan al cambiar la contraseña.
+
 ### Streaming de vídeo
 - Streaming de vídeo en directo desde YouTube, Twitch o URLs directas a canales de TeamSpeak
 - Basado en WebRTC con retransmisión mediante sidecar en Go (Pion) para entrega de baja latencia
