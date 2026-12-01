@@ -108,6 +108,10 @@ Full security review of the codebase. Twelve issues, three of them high severity
   no `resolver`, no `mail` block). The official golang image pins
   `GOTOOLCHAIN=local`, so a host with a cached `golang:1.27-bookworm` older
   than 1.27.4 must rebuild with `docker compose build --pull`.
+- **Dependency audit** (2026-12-01). `react-router` 7.18.5 (unauthenticated DoS and
+  prototype pollution advisories, SSR only) and a `cross-spawn` override to 7.1.0
+  or later (command injection on Windows, dev tooling only), so that
+  `pnpm audit --audit-level high` passes again.
 
 ### Changed
 
