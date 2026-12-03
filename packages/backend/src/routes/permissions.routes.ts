@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import type { ConnectionPool } from '../ts-client/connection-pool.js';
+import { requireRole } from '../middleware/rbac.js';
 
 export const permissionRoutes: Router = Router({ mergeParams: true });
 
@@ -9,11 +10,11 @@ const getClient = (req: Request) => {
 };
 const getSid = (req: Request) => parseInt(String(req.params.sid));
 
-permissionRoutes.get('/', async (req: Request, res: Response, next) => {
+permissionRoutes.get('/', requireRole('admin'), async (req: Request, res: Response, next) => {
   try { res.json(await getClient(req).execute(getSid(req), 'permissionlist')); } catch (err) { next(err); }
 });
 
-permissionRoutes.get('/find', async (req: Request, res: Response, next) => {
+permissionRoutes.get('/find', requireRole('admin'), async (req: Request, res: Response, next) => {
   try {
     const params: any = {};
     if (req.query.permid) params.permid = req.query.permid;
@@ -22,7 +23,7 @@ permissionRoutes.get('/find', async (req: Request, res: Response, next) => {
   } catch (err) { next(err); }
 });
 
-permissionRoutes.get('/overview/:cldbid', async (req: Request, res: Response, next) => {
+permissionRoutes.get('/overview/:cldbid', requireRole('admin'), async (req: Request, res: Response, next) => {
   try {
     res.json(await getClient(req).execute(getSid(req), 'permoverview', {
       cldbid: String(req.params.cldbid),

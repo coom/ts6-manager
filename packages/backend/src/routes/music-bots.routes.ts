@@ -61,6 +61,8 @@ musicBotRoutes.get('/:id', async (req: Request, res: Response, next) => {
     res.json({
       ...dbBot,
       identityData: undefined, // don't expose identity
+      serverPassword: undefined,
+      channelPassword: undefined,
       status: bot?.status ?? 'stopped',
       nowPlaying: bot?.nowPlaying ?? null,
       playbackProgress: bot?.playbackProgress ?? null,

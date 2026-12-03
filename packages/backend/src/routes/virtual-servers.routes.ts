@@ -16,7 +16,7 @@ virtualServerRoutes.get('/', async (req: Request, res: Response, next) => {
   } catch (err) { next(err); }
 });
 
-virtualServerRoutes.get('/:sid/info', async (req: Request, res: Response, next) => {
+virtualServerRoutes.get('/:sid/info', requireRole('admin'), async (req: Request, res: Response, next) => {
   try {
     const sid = parseInt(String(req.params.sid));
     const result = await getClient(req).execute(sid, 'serverinfo');
@@ -100,7 +100,7 @@ virtualServerRoutes.post('/:sid/snapshot/deploy', requireRole('admin'), async (r
   } catch (err) { next(err); }
 });
 
-virtualServerRoutes.get('/:sid/connection-info', async (req: Request, res: Response, next) => {
+virtualServerRoutes.get('/:sid/connection-info', requireRole('admin'), async (req: Request, res: Response, next) => {
   try {
     const sid = parseInt(String(req.params.sid));
     const result = await getClient(req).execute(sid, 'serverrequestconnectioninfo');

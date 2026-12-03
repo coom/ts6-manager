@@ -49,7 +49,7 @@ async function sshExecute(
 
 // List files in a channel directory
 // Uses shared SSH connection because ft* commands are not supported via WebQuery HTTP
-fileRoutes.get('/:cid', async (req: Request, res: Response, next) => {
+fileRoutes.get('/:cid', requireRole('admin'), async (req: Request, res: Response, next) => {
   try {
     const result = await sshExecute(req, 'ftgetfilelist', {
       cid: String(req.params.cid),

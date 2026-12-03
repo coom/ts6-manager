@@ -1,8 +1,9 @@
 import { Router, Request, Response, NextFunction } from 'express';
+import { requireRole } from '../middleware/rbac.js';
 
 export const musicRequestRoutes: Router = Router({ mergeParams: true });
 
-musicRequestRoutes.get('/', async (req: Request, res: Response, next: NextFunction) => {
+musicRequestRoutes.get('/', requireRole('admin'), async (req: Request, res: Response, next: NextFunction) => {
     try {
         const configId = parseInt(req.params.configId as string);
         if (isNaN(configId)) return res.status(400).json({ error: 'Invalid config id' });
