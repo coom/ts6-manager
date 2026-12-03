@@ -1170,6 +1170,7 @@
       "serverPassword": "Password del server",
       "emptyIfNone": "Lascia vuoto se nessuna",
       "keepIfEmpty": "Lascia vuoto per mantenere quella attuale",
+      "removePassword": "Rimuovi la password salvata",
       "defaultChannel": "Canale predefinito",
       "defaultChannelPlaceholder": "Nome o ID del canale (facoltativo)",
       "channelPassword": "Password del canale",

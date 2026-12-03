@@ -20,6 +20,7 @@ import { PageLoader } from '@/components/shared/LoadingSpinner';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -526,6 +527,9 @@ function BotsTab() {
   const [showPlayDialog, setShowPlayDialog] = useState<number | null>(null);
 
   // Create form
+  // Edit only: remove a stored password (an empty field alone keeps it).
+  const [clearServerPassword, setClearServerPassword] = useState(false);
+  const [clearChannelPassword, setClearChannelPassword] = useState(false);
   const [form, setForm] = useState({
     name: '', serverConfigId: '', nickname: 'MusicBot', serverPassword: '', defaultChannel: '', channelPassword: '', voicePort: 9987, volume: 50, autoStart: false,
   });
@@ -560,9 +564,9 @@ function BotsTab() {
       name: form.name,
       nickname: form.nickname,
       // The bot list never carries the stored passwords, so an empty field means "keep the current one".
-      serverPassword: form.serverPassword || undefined,
+      serverPassword: clearServerPassword ? '' : (form.serverPassword || undefined),
       defaultChannel: form.defaultChannel,
-      channelPassword: form.channelPassword || undefined,
+      channelPassword: clearChannelPassword ? '' : (form.channelPassword || undefined),
       voicePort: form.voicePort,
       volume: form.volume,
       autoStart: form.autoStart,
@@ -592,6 +596,8 @@ function BotsTab() {
               key={bot.id}
               bot={bot}
               onEdit={() => {
+                setClearServerPassword(false);
+                setClearChannelPassword(false);
                 setForm({
                   name: bot.name,
                   serverConfigId: String(bot.serverConfigId),
@@ -644,7 +650,13 @@ function BotsTab() {
             </div>
             <div>
               <Label className="text-xs">{t('musicBots.botForm.serverPassword')}</Label>
-              <Input type="password" value={form.serverPassword} onChange={(e) => setForm({ ...form, serverPassword: e.target.value })} placeholder={t(editBot ? 'musicBots.botForm.keepIfEmpty' : 'musicBots.botForm.emptyIfNone')} />
+              <Input type="password" value={form.serverPassword} onChange={(e) => setForm({ ...form, serverPassword: e.target.value })} disabled={clearServerPassword} placeholder={t(editBot ? 'musicBots.botForm.keepIfEmpty' : 'musicBots.botForm.emptyIfNone')} />
+              {editBot && (
+                <label className="mt-1.5 flex items-center gap-2 text-xs text-muted-foreground">
+                  <Checkbox checked={clearServerPassword} onCheckedChange={(v) => setClearServerPassword(!!v)} />
+                  {t('musicBots.botForm.removePassword')}
+                </label>
+              )}
             </div>
             <div>
               <Label className="text-xs">{t('musicBots.botForm.defaultChannel')}</Label>
@@ -652,7 +664,13 @@ function BotsTab() {
             </div>
             <div>
               <Label className="text-xs">{t('musicBots.botForm.channelPassword')}</Label>
-              <Input type="password" value={form.channelPassword} onChange={(e) => setForm({ ...form, channelPassword: e.target.value })} placeholder={t(editBot ? 'musicBots.botForm.keepIfEmpty' : 'musicBots.botForm.emptyIfNone')} />
+              <Input type="password" value={form.channelPassword} onChange={(e) => setForm({ ...form, channelPassword: e.target.value })} disabled={clearChannelPassword} placeholder={t(editBot ? 'musicBots.botForm.keepIfEmpty' : 'musicBots.botForm.emptyIfNone')} />
+              {editBot && (
+                <label className="mt-1.5 flex items-center gap-2 text-xs text-muted-foreground">
+                  <Checkbox checked={clearChannelPassword} onCheckedChange={(v) => setClearChannelPassword(!!v)} />
+                  {t('musicBots.botForm.removePassword')}
+                </label>
+              )}
             </div>
             <div>
               <Label className="text-xs">{t('musicBots.botForm.volume', { n: form.volume })}</Label>

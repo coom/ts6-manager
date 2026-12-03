@@ -1170,6 +1170,7 @@
       "serverPassword": "Mot de passe du serveur",
       "emptyIfNone": "Laisser vide si aucun",
       "keepIfEmpty": "Laisser vide pour conserver l’actuel",
+      "removePassword": "Retirer le mot de passe enregistré",
       "defaultChannel": "Salon par défaut",
       "defaultChannelPlaceholder": "Nom ou ID du salon (facultatif)",
       "channelPassword": "Mot de passe du salon",
