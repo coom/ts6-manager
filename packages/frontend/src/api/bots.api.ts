@@ -18,6 +18,8 @@ export const usersApi = {
   create: (data: any) => api.post('/users', data).then((r) => r.data),
   update: (id: number, data: any) => api.put(`/users/${id}`, data),
   delete: (id: number) => api.delete(`/users/${id}`),
+  servers: (id: number) => api.get(`/users/${id}/servers`).then((r) => r.data as number[]),
+  setServers: (id: number, serverConfigIds: number[]) => api.put(`/users/${id}/servers`, { serverConfigIds }).then((r) => r.data as number[]),
   passwordPolicy: (): Promise<{ minLength: number; requireComplexity: boolean }> =>
     api.get('/users/password-policy').then((r) => r.data),
   updatePasswordPolicy: (data: { minLength: number; requireComplexity: boolean }) =>

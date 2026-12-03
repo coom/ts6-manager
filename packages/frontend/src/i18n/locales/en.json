@@ -259,7 +259,12 @@
         "toastSaveFailed": "Failed to save"
       },
       "requireMfa": "Require MFA (enroll at first login)",
-      "mustChangePassword": "Change password at next logon"
+      "mustChangePassword": "Change password at next logon",
+      "serverAccessTitle": "Server access",
+      "serverAccessDesc": "Servers this user can see",
+      "serverAccessSave": "Save",
+      "serverAccessAdmin": "Admins always see every server.",
+      "serverAccessSaved": "Access saved"
     },
     "youtube": {
       "title": "YouTube Cookies",

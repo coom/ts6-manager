@@ -494,6 +494,20 @@ function UsersTab() {
 
   const [showAdd, setShowAdd] = useState(false);
   const [deleteId, setDeleteId] = useState<number | null>(null);
+  const { data: allServers } = useQuery({ queryKey: ['servers'], queryFn: serversApi.list });
+  const [accessUser, setAccessUser] = useState<{ id: number; name: string; admin: boolean } | null>(null);
+  const [accessIds, setAccessIds] = useState<number[]>([]);
+  const openAccess = (u: any) => {
+    setAccessUser({ id: u.id, name: u.displayName || u.username, admin: u.role === 'admin' });
+    setAccessIds([]);
+    usersApi.servers(u.id).then(setAccessIds).catch(() => toast.error(t('common.error', 'Error')));
+  };
+  const saveAccess = () => {
+    if (!accessUser) return;
+    usersApi.setServers(accessUser.id, accessIds)
+      .then(() => { toast.success(t('settings.users.serverAccessSaved')); setAccessUser(null); })
+      .catch(() => toast.error(t('common.error', 'Error')));
+  };
   const [resetPwUserId, setResetPwUserId] = useState<number | null>(null);
   const [resetPwValue, setResetPwValue] = useState('');
   const [resetPwMustChange, setResetPwMustChange] = useState(false);
@@ -622,6 +636,9 @@ function UsersTab() {
                   </td>
                   <td className="px-3 py-2.5 text-right">
                     <div className="inline-flex items-center gap-0.5">
+                      <Button variant="ghost" size="icon" className="h-7 w-7" title={t('settings.users.serverAccessTitle')} onClick={() => openAccess(u)}>
+                        <Server className="h-3.5 w-3.5" />
+                      </Button>
                       <Button variant="ghost" size="icon" className="h-7 w-7" title={t('settings.users.resetPasswordTitle')} onClick={() => { setResetPwUserId(u.id); setResetPwValue(''); }}>
                         <KeyRound className="h-3.5 w-3.5" />
                       </Button>
@@ -667,6 +684,34 @@ function UsersTab() {
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowAdd(false)}>{t('settings.users.cancel')}</Button>
             <Button onClick={handleCreate} disabled={!form.username || !form.password}>{t('settings.users.create')}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Server access dialog */}
+      <Dialog open={accessUser !== null} onOpenChange={(v) => { if (!v) setAccessUser(null); }}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="text-sm">{t('settings.users.serverAccessTitle')} : {accessUser?.name}</DialogTitle>
+          </DialogHeader>
+          {accessUser?.admin ? (
+            <p className="text-xs text-muted-foreground">{t('settings.users.serverAccessAdmin')}</p>
+          ) : (
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground">{t('settings.users.serverAccessDesc')}</p>
+              {(allServers ?? []).map((sv: any) => (
+                <label key={sv.id} className="flex items-center gap-2 text-sm">
+                  <Checkbox
+                    checked={accessIds.includes(sv.id)}
+                    onCheckedChange={(v) => setAccessIds((ids) => (v ? [...ids, sv.id] : ids.filter((i) => i !== sv.id)))}
+                  />
+                  {sv.name}
+                </label>
+              ))}
+            </div>
+          )}
+          <DialogFooter>
+            {!accessUser?.admin && <Button size="sm" onClick={saveAccess}>{t('settings.users.serverAccessSave')}</Button>}
           </DialogFooter>
         </DialogContent>
       </Dialog>

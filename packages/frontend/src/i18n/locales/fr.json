@@ -259,7 +259,12 @@
         "toastSaveFailed": "Échec de l'enregistrement"
       },
       "requireMfa": "Exiger le MFA (enrôlement à la 1re connexion)",
-      "mustChangePassword": "Changer le mot de passe à la prochaine connexion"
+      "mustChangePassword": "Changer le mot de passe à la prochaine connexion",
+      "serverAccessTitle": "Accès aux serveurs",
+      "serverAccessDesc": "Serveurs que cet utilisateur peut voir",
+      "serverAccessSave": "Enregistrer",
+      "serverAccessAdmin": "Les administrateurs voient toujours tous les serveurs.",
+      "serverAccessSaved": "Accès enregistré"
     },
     "youtube": {
       "title": "Cookies YouTube",

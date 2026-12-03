@@ -130,3 +130,31 @@ userRoutes.delete('/:userId', async (req: Request, res: Response, next) => {
     res.status(204).send();
   } catch (err) { next(err); }
 });
+
+// Servers a (non-admin) user may see: admins always see all of them, so this only matters for viewers.
+userRoutes.get('/:userId/servers', async (req: Request, res: Response, next) => {
+  try {
+    const prisma = req.app.locals.prisma;
+    const userId = parseInt(String(req.params.userId));
+    const rows = await prisma.userServerAccess.findMany({ where: { userId }, select: { serverConfigId: true } });
+    res.json(rows.map((r: { serverConfigId: number }) => r.serverConfigId));
+  } catch (err) { next(err); }
+});
+
+userRoutes.put('/:userId/servers', async (req: Request, res: Response, next) => {
+  try {
+    const prisma = req.app.locals.prisma;
+    const userId = parseInt(String(req.params.userId));
+    const ids = req.body?.serverConfigIds;
+    if (!Array.isArray(ids) || !ids.every((n) => Number.isInteger(n))) throw new AppError(400, 'serverConfigIds must be an array of integers');
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
+    if (!user) throw new AppError(404, 'User not found');
+    const known = await prisma.tsServerConfig.findMany({ where: { id: { in: ids } }, select: { id: true } });
+    const wanted: number[] = known.map((s: { id: number }) => s.id);
+    await prisma.$transaction([
+      prisma.userServerAccess.deleteMany({ where: { userId } }),
+      prisma.userServerAccess.createMany({ data: wanted.map((serverConfigId) => ({ userId, serverConfigId })) }),
+    ]);
+    res.json(wanted);
+  } catch (err) { next(err); }
+});

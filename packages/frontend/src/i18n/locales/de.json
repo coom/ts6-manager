@@ -259,7 +259,12 @@
         "toastSaveFailed": "Speichern fehlgeschlagen"
       },
       "requireMfa": "MFA erforderlich (Einrichtung bei der ersten Anmeldung)",
-      "mustChangePassword": "Passwort bei der nächsten Anmeldung ändern"
+      "mustChangePassword": "Passwort bei der nächsten Anmeldung ändern",
+      "serverAccessTitle": "Server access",
+      "serverAccessDesc": "Servers this user can see",
+      "serverAccessSave": "Save",
+      "serverAccessAdmin": "Admins always see every server.",
+      "serverAccessSaved": "Access saved"
     },
     "youtube": {
       "title": "YouTube-Cookies",
