@@ -1164,6 +1164,7 @@
       "nickname": "Apodo",
       "serverPassword": "Contraseña del servidor",
       "emptyIfNone": "Dejar vacío si no hay",
+      "keepIfEmpty": "Dejar vacío para conservar el actual",
       "defaultChannel": "Canal predeterminado",
       "defaultChannelPlaceholder": "Nombre o ID del canal (opcional)",
       "channelPassword": "Contraseña del canal",

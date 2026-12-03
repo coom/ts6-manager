@@ -1164,6 +1164,7 @@
       "nickname": "Soprannome",
       "serverPassword": "Password del server",
       "emptyIfNone": "Lascia vuoto se nessuna",
+      "keepIfEmpty": "Lascia vuoto per mantenere quella attuale",
       "defaultChannel": "Canale predefinito",
       "defaultChannelPlaceholder": "Nome o ID del canale (facoltativo)",
       "channelPassword": "Password del canale",
