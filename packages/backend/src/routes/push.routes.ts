@@ -32,6 +32,11 @@ function accessibleWhere(req: Request, extra: Record<string, unknown> = {}) {
   };
 }
 
+/** The journal as a viewer may see it: who arrived, where and when. Never the IP, the country or the source. */
+export function toPublicJournalEntry(row: { id: number; login: string; serverConfigId: number | null; createdAt: Date }) {
+  return { id: row.id, login: row.login, serverConfigId: row.serverConfigId, createdAt: row.createdAt };
+}
+
 function parseId(raw: string): number {
   if (!/^\d+$/.test(raw)) throw new AppError(400, 'Invalid id');
   const id = Number(raw);
@@ -156,6 +161,22 @@ pushRoutes.get('/presence', async (req: Request, res: Response, next) => {
         watched: tracker.isWatched(s.id),
       };
     }));
+  } catch (err) { next(err); }
+});
+
+// GET /api/push/journal: the latest human TeamSpeak arrivals on the servers the user can see, without IP or country
+pushRoutes.get('/journal', async (req: Request, res: Response, next) => {
+  try {
+    const prisma = req.app.locals.prisma;
+    const limit = Math.min(50, Math.max(1, parseInt(String(req.query.limit)) || 20));
+    const servers = await prisma.tsServerConfig.findMany({ where: accessibleWhere(req), select: { id: true } });
+    const rows = await prisma.connectionLog.findMany({
+      where: { source: 'teamspeak', isBot: false, serverConfigId: { in: servers.map((x: { id: number }) => x.id) } },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+      select: { id: true, login: true, serverConfigId: true, createdAt: true },
+    });
+    res.json({ entries: rows.map(toPublicJournalEntry) });
   } catch (err) { next(err); }
 });
 
